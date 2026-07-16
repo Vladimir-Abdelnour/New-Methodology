@@ -1,0 +1,73 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.cursor/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+.python-version
+.env
+.venv/
+env/
+venv/
+
+# Notebooks / Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
+
+# MATLAB / temporary
+*.mex*
+*.mat
+*.asv
+
+# Build / packaging
+build/
+dist/
+*.spec
+
+# Project data outputs / caches (large/generated)
+**/outputs/
+**/intermediate/
+**/archive/
+**/tiger_cache/
+
+# Data inputs (local only for now — code & docs are versioned)
+**/inputs/**
+!**/inputs/**/*.md
+!**/inputs/**/README*
+
+# Large geospatial / binary data
+*.geojson
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.tiff
+*.tif
+*.png
+*.svg
+*.zip
+*.csv
+*.xlsx
+*.xls
+*.gdb/
+*.gdbtablx
+*.gdbtable
+*.gdbindexes
+
+# Cache
+.cache/
+.mypy_cache/
+.pytest_cache/

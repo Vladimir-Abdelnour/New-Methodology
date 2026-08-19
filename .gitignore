@@ -5,6 +5,12 @@ Thumbs.db
 .idea/
 .cursor/
 
+# Leftover local venvs from removed module folders (not part of the rebuild)
+/Adoption Model/
+/Charging Profiles/
+/Geospatial Assignment/
+/Merging/
+/EVI Pro data input integrator/
 # Python
 __pycache__/
 *.py[cod]
@@ -35,18 +41,36 @@ build/
 dist/
 *.spec
 
-# Project data outputs / caches (large/generated)
+# Cache
+.cache/
+.mypy_cache/
+.pytest_cache/
+
+# Generated pipeline outputs (publication figures are versioned below)
+data/outputs/**
+!data/outputs/figures/
+!data/outputs/figures/**
+
+# Large local inputs (registrations, HIFLD, mappings, charging tables)
+data/inputs/adoption/**
+data/inputs/geography/**
+data/inputs/charging/**
+
+# Version the EVI-Pro Lite basis library
+!data/inputs/evi_pro_library/
+!data/inputs/evi_pro_library/**
+!data/inputs/evi_pro_library/**/*.csv
+!data/inputs/evi_pro_library/**/*.parquet
+
+# Legacy caches if any remain
 **/outputs/
+!data/outputs/
+!data/outputs/figures/
 **/intermediate/
 **/archive/
 **/tiger_cache/
 
-# Data inputs (local only for now — code & docs are versioned)
-**/inputs/**
-!**/inputs/**/*.md
-!**/inputs/**/README*
-
-# Large geospatial / binary data
+# Large geospatial / binary data (except the versioned library above)
 *.geojson
 *.gpkg
 *.shp
@@ -67,7 +91,17 @@ dist/
 *.gdbtable
 *.gdbindexes
 
-# Cache
-.cache/
-.mypy_cache/
-.pytest_cache/
+# EVI-Pro Lite basis library must remain versioned (later *.csv would re-ignore it)
+!data/inputs/evi_pro_library/
+!data/inputs/evi_pro_library/**
+!data/inputs/evi_pro_library/**/*.csv
+!data/inputs/evi_pro_library/**/*.parquet
+
+# Publication figures (later *.png would re-ignore them)
+!data/outputs/figures/
+!data/outputs/figures/**
+!data/outputs/figures/**/*.png
+!data/outputs/figures/**/*.pdf
+!data/outputs/figures/**/*.parquet
+!data/outputs/figures/**/*.md
+data/outputs/figures/_cache/

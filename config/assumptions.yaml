@@ -1,0 +1,47 @@
+# Fixed national EVI-Pro Lite parameters (not derived geographically).
+#
+# Paper limitations:
+# 1. No complete national EV make/model/range census — Atlas imputation for absent states.
+# 2. home_power_dist is a documented scenario assumption, not a measured geographic variable.
+
+home_access_dist: HA75
+home_power_dist: MostL2
+home_power_dist_sensitivity: Equal
+work_power_dist: MostL2
+pref_dist: Home80
+
+strategies:
+  unmanaged:
+    res_charging: min_delay
+    work_charging: min_delay
+  managed:
+    res_charging: max_delay
+    work_charging: max_delay
+  midnight:
+    res_charging: midnight_charge
+    work_charging: max_delay
+
+smart_participation:
+  - 0.0
+  - 0.25
+  - 0.5
+  - 0.75
+  - 1.0
+
+fleet_size: 50000
+fleet_size_validation: [1000, 10000]
+
+# DVMT and temperature bins for interpolation
+dvmt_bins: [25, 35, 45]
+temp_bins: [-20, -10, 0, 10, 20, 30, 40]
+
+# Range archetype thresholds (miles EPA electric range)
+phev_range_threshold: 35
+bev_range_threshold: 175
+
+# nClimGrid climatology window
+temp_year_start: 1991
+temp_year_end: 2020
+
+# API rate limiting
+api_requests_per_second: 1.0

@@ -1,0 +1,40 @@
+---
+description: Manuscript 1 map, source of truth, and how to run adoption
+alwaysApply: true
+---
+
+# EV adoption manuscript
+
+Census-tract EV adoption from historical registrations and socioeconomic inputs, for scenarios `S` in `config/methodology.yaml`. This folder is the project root.
+
+## Source of truth
+
+- Reviewed methodology: `docs/methodology.md` Parts 1–4, plus `docs/qa.md` and `docs/glossary.md`
+- Tunables: `config/methodology.yaml`
+- Implementation: `src/evload/`
+- Results package to build: `docs/results-plan.md`
+
+Charging, substations, managed charging, and tariffs are not part of this manuscript.
+
+## Commands
+
+```bash
+.venv/bin/python scripts/run.py --states VT
+.venv/bin/python scripts/run.py
+.venv/bin/python scripts/make_figures.py --only 01 03 11
+```
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `src/evload/` | Adoption package |
+| `scripts/` | `run.py`, `make_figures.py` |
+| `config/` | Methodology YAML |
+| `data/inputs/adoption/` | Local inputs (gitignored) |
+| `data/outputs/adoption/` | Tract features, history, forecast |
+| `data/outputs/figures/` | Publication figures |
+| `analysis/` | Results tables and findings |
+| `tests/` | Unit tests |
+
+Do not hardcode methodology numbers. Do not describe the historical fit as validation of 2050 outcomes.

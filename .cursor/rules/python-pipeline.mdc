@@ -1,6 +1,6 @@
 ---
 description: Conventions for the src/evload pipeline and run.py
-globs: src/evload/**/*.py,scripts/run.py,tests/**/*.py
+globs: manuscript-adoption/src/evload/**/*.py,manuscript-charging/src/evload/**/*.py,manuscript-adoption/scripts/run.py,manuscript-charging/scripts/run.py,manuscript-adoption/tests/**/*.py,manuscript-charging/tests/**/*.py
 alwaysApply: false
 ---
 

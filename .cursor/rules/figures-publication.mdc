@@ -1,6 +1,6 @@
 ---
 description: Publication figure conventions for make_figures and figure modules
-globs: src/evload/figures/**/*.py,scripts/make_figures.py,data/outputs/figures/**,analysis/figures/**,docs/figures.md
+globs: manuscript-adoption/**/figures/**/*.py,manuscript-charging/**/figures/**/*.py,manuscript-adoption/scripts/make_figures.py,manuscript-charging/scripts/make_figures.py,manuscript-adoption/data/outputs/figures/**,manuscript-charging/data/outputs/figures/**,manuscript-adoption/docs/figures.md,manuscript-charging/docs/figures.md
 alwaysApply: false
 ---
 

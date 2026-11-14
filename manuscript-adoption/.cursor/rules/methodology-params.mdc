@@ -1,0 +1,33 @@
+---
+description: Keep methodology parameters in config YAML, not scattered in code
+alwaysApply: true
+---
+
+# Methodology parameters
+
+All reviewed tunables live in `config/methodology.yaml`. Load them via `evload.paths` helpers; do not duplicate literals in `src/` or `scripts/`.
+
+## Belongs in YAML
+
+- EAPI weights (`w_inc`, `w_edu`, `w_state`, income/education bin weights)
+- Scenarios `S`, smart participation `X`, forecast/historic years
+- Logistic (`y_half`, `gamma_min`, `gamma_max`)
+- Fleet base/target years
+- Energy calendar (`n_weekday`, `n_weekend`, `delta_t_h`) and mismatch/conservation tolerances
+- Compute RAM budget knobs
+
+## Locked product decisions (see `docs/README.md`)
+
+- No neighborhood factor
+- `V_i` is AFDC state light-duty fleet allocated by `R_i`
+- EAPI weights 0.50 / 0.25 / 0.25
+- Full EVI-Pro Lite basis library is in-repo
+- Every `X` series is written in full
+
+## When changing a number
+
+1. Edit `config/methodology.yaml`
+2. Update matching text/equations in `docs/methodology.md` (and glossary if symbols change)
+3. Confirm QA identities in `docs/qa.md` still apply; adjust tests if tolerances change
+
+❌ Do not change adoption/charging math “just in the figure script” or analysis notebooks.

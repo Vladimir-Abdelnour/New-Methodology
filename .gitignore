@@ -129,3 +129,27 @@ analysis/tables/peak_window_by_x_S100.parquet
 # Local exploratory tariff notes. Canonical code is src/evload/extensions/.
 /GROK analysis/
 /chatgpt analysis/
+
+# After the manuscript split, the same ignore rules apply inside either project.
+**/data/outputs/**
+!**/data/outputs/figures/
+!**/data/outputs/figures/**
+!**/data/outputs/figures/**/*.png
+!**/data/outputs/figures/**/*.parquet
+!**/data/outputs/figures/**/*.md
+**/data/outputs/figures/_cache/
+**/data/inputs/adoption/**
+**/data/inputs/geography/**
+**/data/inputs/charging/**
+**/data/inputs/adoption_forecast/**
+!**/data/inputs/evi_pro_library/
+!**/data/inputs/evi_pro_library/**
+!**/data/inputs/evi_pro_library/**/*.csv
+!**/data/inputs/evi_pro_library/**/*.parquet
+**/analysis/figures/
+**/analysis/archive/
+**/analysis/peak_hours/out_ferc714__hourly_planning_area_demand.parquet
+**/analysis/peak_hours/out_eia930__hourly_operations.parquet
+**/analysis/tables/substation_energy_metrics.parquet
+**/analysis/tables/peak_window_by_x_S100.parquet
+

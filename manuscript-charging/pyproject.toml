@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ev-charging"
+version = "0.1.0"
+description = "Substation charging loads from tract-level EV forecasts"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "pandas",
+  "pyarrow",
+  "scipy",
+  "pyyaml",
+  "openpyxl",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+figures = ["matplotlib", "geopandas>=1.0", "pyogrio"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+markers = ["slow: one-state end-to-end using local inputs"]

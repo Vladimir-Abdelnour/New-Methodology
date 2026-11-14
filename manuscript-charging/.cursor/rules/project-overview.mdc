@@ -1,0 +1,41 @@
+---
+description: Manuscript 2 map and the adoption-forecast input contract
+alwaysApply: true
+---
+
+# Charging and substation manuscript
+
+Block-to-substation assignment, charging profiles, managed charging, demand, energy, and tariffs. This folder is the project root.
+
+Tract EV counts come from Manuscript 1:
+
+`data/inputs/adoption_forecast/tract_adoption_forecast.parquet`
+
+Do not refit EAPI, the logistic, or the fleet in this manuscript.
+
+## Source of truth
+
+- Methods from assignment onward: `docs/methodology.md`
+- `X`, energy calendar, peak window: `config/methodology.yaml`
+- Implementation: `src/evload/`
+
+`scenarios` and `forecast_years` must match the forecast file.
+
+## Commands
+
+```bash
+.venv/bin/python scripts/run.py --states VT
+.venv/bin/python scripts/make_figures.py --only 06 10a 15
+.venv/bin/python scripts/run_analysis.py --manuscript
+```
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `src/evload/` | Geospatial, charging, metrics, extensions |
+| `scripts/` | Pipeline, figures, tariffs, utility type |
+| `data/inputs/adoption_forecast/` | Manuscript 1 forecast (gitignored) |
+| `data/outputs/` | Allocation, profiles, metrics |
+| `analysis/` | Charging, tariff, and utility tables |
+| `tests/` | Unit tests and the optional Vermont end-to-end |

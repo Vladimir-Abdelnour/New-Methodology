@@ -1,0 +1,155 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Ignore Cursor local state; keep project rules versioned
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
+
+# Leftover local venvs from removed module folders (not part of the rebuild)
+/Adoption Model/
+/Charging Profiles/
+/Geospatial Assignment/
+/Merging/
+/EVI Pro data input integrator/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+.python-version
+.env
+.venv/
+env/
+venv/
+
+# Notebooks / Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
+
+# MATLAB / temporary
+*.mex*
+*.mat
+*.asv
+
+# Build / packaging
+build/
+dist/
+*.spec
+
+# Cache
+.cache/
+.mypy_cache/
+.pytest_cache/
+
+# Generated pipeline outputs (publication figures are versioned below)
+data/outputs/**
+!data/outputs/figures/
+!data/outputs/figures/**
+
+# Large local inputs (registrations, HIFLD, mappings, charging tables)
+data/inputs/adoption/**
+data/inputs/geography/**
+data/inputs/charging/**
+
+# Version the EVI-Pro Lite basis library
+!data/inputs/evi_pro_library/
+!data/inputs/evi_pro_library/**
+!data/inputs/evi_pro_library/**/*.csv
+!data/inputs/evi_pro_library/**/*.parquet
+
+# Legacy caches if any remain
+**/outputs/
+!data/outputs/
+!data/outputs/figures/
+**/intermediate/
+**/archive/
+**/tiger_cache/
+
+# Large geospatial / binary data (except the versioned library above)
+*.geojson
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.tiff
+*.tif
+*.png
+*.svg
+*.zip
+*.csv
+*.xlsx
+*.xls
+*.gdb/
+*.gdbtablx
+*.gdbtable
+*.gdbindexes
+
+# EVI-Pro Lite basis library must remain versioned (later *.csv would re-ignore it)
+!data/inputs/evi_pro_library/
+!data/inputs/evi_pro_library/**
+!data/inputs/evi_pro_library/**/*.csv
+!data/inputs/evi_pro_library/**/*.parquet
+
+# Publication figures (later *.png would re-ignore them)
+!data/outputs/figures/
+!data/outputs/figures/**
+!data/outputs/figures/**/*.png
+!data/outputs/figures/**/*.parquet
+!data/outputs/figures/**/*.md
+data/outputs/figures/_cache/
+
+# Optional exploratory figure dumps under analysis/ (publication set is above)
+analysis/figures/
+analysis/figures/**
+analysis/archive/
+
+# Ad-hoc export bundles (regenerate from scripts/editor_bundle)
+/*.zip
+analysis/*.zip
+
+# Isolated manuscript-split worktrees (never commit their contents)
+.worktrees/
+
+# External peak-hour extracts and bulk energy tables (regenerate locally; over the host file limit)
+analysis/peak_hours/out_ferc714__hourly_planning_area_demand.parquet
+analysis/peak_hours/out_eia930__hourly_operations.parquet
+analysis/tables/substation_energy_metrics.parquet
+analysis/tables/peak_window_by_x_S100.parquet
+
+# Local exploratory tariff notes. Canonical code is src/evload/extensions/.
+/GROK analysis/
+/chatgpt analysis/
+
+# After the manuscript split, the same ignore rules apply inside either project.
+**/data/outputs/**
+!**/data/outputs/figures/
+!**/data/outputs/figures/**
+!**/data/outputs/figures/**/*.png
+!**/data/outputs/figures/**/*.parquet
+!**/data/outputs/figures/**/*.md
+**/data/outputs/figures/_cache/
+**/data/inputs/adoption/**
+**/data/inputs/geography/**
+**/data/inputs/charging/**
+**/data/inputs/adoption_forecast/**
+!**/data/inputs/evi_pro_library/
+!**/data/inputs/evi_pro_library/**
+!**/data/inputs/evi_pro_library/**/*.csv
+!**/data/inputs/evi_pro_library/**/*.parquet
+**/analysis/figures/
+**/analysis/archive/
+**/analysis/peak_hours/out_ferc714__hourly_planning_area_demand.parquet
+**/analysis/peak_hours/out_eia930__hourly_operations.parquet
+**/analysis/tables/substation_energy_metrics.parquet
+**/analysis/tables/peak_window_by_x_S100.parquet
+

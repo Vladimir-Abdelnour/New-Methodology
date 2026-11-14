@@ -1,6 +1,6 @@
 ---
 description: Documentation and markdown artifact hygiene
-globs: docs/**,analysis/**/*.md,README.md,data/outputs/figures/**/*.md
+globs: manuscript-adoption/docs/**,manuscript-charging/docs/**,manuscript-adoption/analysis/**/*.md,manuscript-charging/analysis/**/*.md,manuscript-adoption/README.md,manuscript-charging/README.md,README.md
 alwaysApply: false
 ---
 

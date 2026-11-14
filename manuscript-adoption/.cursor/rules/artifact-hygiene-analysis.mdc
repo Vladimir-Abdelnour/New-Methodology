@@ -1,0 +1,36 @@
+---
+description: Hygiene for analysis outputs — tables, findings, extensions, peak_hours
+globs: analysis/**
+alwaysApply: false
+---
+
+# Analysis artifacts
+
+## Separation of concerns
+
+- **Does not change pipeline math**: anything under `analysis/` is derived from `data/outputs/` (or external validation caches). Do not patch adoption/charging equations here.
+- **No Python packages under `analysis/`**: extension logic belongs in `src/evload/extensions/`. `analysis/tariffs/` and `analysis/utility_type/` hold `tables/`, `figures/`, `findings/`, `raw/` only.
+
+## Tables (`analysis/tables/`)
+
+- Prefer **parquet** for columnar manuscript tables; **csv** when editors need spreadsheets; **json** for small flags/stats (`coverage_flag.json`, `journal_revision_stats.json`).
+- Regenerate via documented entrypoints (`scripts/run_analysis.py --manuscript`, `scripts/make_journal_revision.py`) — do not hand-edit numbers in findings without re-running.
+- Name files with stable scenario tags (`_S100`, `_2050`, etc.) consistent with existing tables.
+- Do not commit multi-hundred-MB artifacts unless the team explicitly versions them; large energy metrics belong here only when needed for figures/writeups.
+
+## Findings (`analysis/findings/`)
+
+- One topic per file; cite the **table path** (not a duplicate export).
+- Exploratory vs locked manuscript text: keep exploratory in `exploratory.md` / `followup.md`; distribution and peak-window numbers in `results_distributions.md`, `peak_window_deferral.md`, `journal_revision.md`.
+- Extension writeups stay next to their data: `analysis/tariffs/findings/`, `analysis/utility_type/*.md`.
+
+## Extension outputs
+
+- Tariff PNGs: `analysis/tariffs/figures/` (not `data/outputs/figures/` unless promoted to publication).
+- Utility-type section figures: `analysis/utility_type/figures/` — same rule as `analysis/figures/`: exploratory, gitignored unless policy changes.
+- Raw downloads (USURDB, EIA-861 zips): `*/raw/` with local `.gitignore` where present; never commit secrets.
+
+## Peak hours (`analysis/peak_hours/`)
+
+- Cached PUDL parquets (`out_ferc714__*.parquet`, `out_eia930__*.parquet`) stay in this folder.
+- Exploratory plots from the standalone script go under `peak_analysis_outputs/` unless folded into publication figure 36 flow.

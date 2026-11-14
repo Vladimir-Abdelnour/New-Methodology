@@ -1,0 +1,29 @@
+---
+description: Script entrypoints, shell bundles, and Python import hygiene
+globs: scripts/**,analysis/**/*.sh,src/evload/extensions/**
+alwaysApply: false
+---
+
+# Scripts and entrypoints
+
+## `scripts/` conventions
+
+- **Core**: `run.py`, `make_figures.py`, `run_analysis.py`.
+- **One-off publication / revision**: `make_journal_revision.py`, poster helpers — must not reimplement pipeline stages.
+- **Extensions**: `run_tariffs_*.py`, `run_utility_type_analysis.py` — thin wrappers: set `sys.path` to `src/` if needed, call `main()` in `evload.extensions.*`.
+
+Do not add new runnable pipelines under `analysis/`; add a `scripts/` wrapper instead.
+
+## Imports
+
+- Extension modules import each other as `evload.extensions.<package>.<module>` — no `sys.path.insert` into `analysis/tariffs/`.
+- Resolve data dirs via `Paths().analysis_tariffs`, `analysis_tables`, `analysis_utility_type`, etc.
+
+## Shell (`analysis/editor_bundle/*.sh`)
+
+- Bundles copy **canonical** paths only (`analysis/tables/`, not deprecated folders).
+- Output zips to `analysis/*.zip` are gitignored; document contents in `EDITOR_DATA_README.md`.
+
+## Tests
+
+- After changing artifact paths or script entrypoints, run targeted tests (`tests/test_peak_window.py`, `tests/test_journal_revision.py`, figure tests) or full suite excluding `@pytest.mark.slow` when touching shared layout.

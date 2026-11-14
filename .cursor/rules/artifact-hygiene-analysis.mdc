@@ -1,6 +1,6 @@
 ---
 description: Hygiene for analysis outputs — tables, findings, extensions, peak_hours
-globs: analysis/**
+globs: manuscript-adoption/analysis/**,manuscript-charging/analysis/**
 alwaysApply: false
 ---
 

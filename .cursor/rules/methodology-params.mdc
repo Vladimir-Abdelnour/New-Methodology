@@ -1,33 +1,14 @@
 ---
-description: Keep methodology parameters in config YAML, not scattered in code
+description: Tunables stay in each manuscript's methodology YAML
 alwaysApply: true
 ---
 
 # Methodology parameters
 
-All reviewed tunables live in `config/methodology.yaml`. Load them via `evload.paths` helpers; do not duplicate literals in `src/` or `scripts/`.
+Each manuscript has its own `config/methodology.yaml`. Load it with `evload.paths`. Do not hardcode the numbers in Python, and do not change a result only in a figure script.
 
-## Belongs in YAML
+`manuscript-adoption/` owns EAPI weights, scenarios `S`, logistic parameters, fleet years, historic years, and forecast years.
 
-- EAPI weights (`w_inc`, `w_edu`, `w_state`, income/education bin weights)
-- Scenarios `S`, smart participation `X`, forecast/historic years
-- Logistic (`y_half`, `gamma_min`, `gamma_max`)
-- Fleet base/target years
-- Energy calendar (`n_weekday`, `n_weekend`, `delta_t_h`) and mismatch/conservation tolerances
-- Compute RAM budget knobs
+`manuscript-charging/` owns smart participation `X`, the energy calendar, and the peak window. Its copy of `S` and forecast years is the contract with the adoption forecast it reads. It does not re-estimate EAPI, the logistic, or the fleet.
 
-## Locked product decisions (see `docs/README.md`)
-
-- No neighborhood factor
-- `V_i` is AFDC state light-duty fleet allocated by `R_i`
-- EAPI weights 0.50 / 0.25 / 0.25
-- Full EVI-Pro Lite basis library is in-repo
-- Every `X` series is written in full
-
-## When changing a number
-
-1. Edit `config/methodology.yaml`
-2. Update matching text/equations in `docs/methodology.md` (and glossary if symbols change)
-3. Confirm QA identities in `docs/qa.md` still apply; adjust tests if tolerances change
-
-❌ Do not change adoption/charging math “just in the figure script” or analysis notebooks.
+When a number changes, edit that manuscript's YAML, update its `docs/methodology.md`, and confirm `docs/qa.md` and the tests. Do not change methodological assumptions while preparing the Manuscript 1 results package unless the inconsistency is resolved first.

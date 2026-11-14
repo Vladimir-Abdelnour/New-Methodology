@@ -1,27 +1,23 @@
-# EV substation loading model
+# Two manuscripts
 
-Census-tract EV adoption, census-block assignment to substations, and 15-minute charging load for every adoption scenario $S$ and managed-charging participation $X$.
+This repository holds two self-contained projects. The integrated study that produced them is on `methodology-rebuild` (pushed). Local inputs and pipeline outputs stay in that checkout; they are not copied into this worktree.
 
-The reviewed methodology is the calculation source of truth. Implementation lives in `src/evload/`. How to run, equations, inputs, outputs, and QA identities are in [`docs/`](docs/README.md).
+| Folder | Manuscript | What it estimates |
+|---|---|---|
+| `manuscript-adoption/` | 1 — EV adoption | Historical registrations, socioeconomic inputs, adoption model, annual tract EV counts through 2050 |
+| `manuscript-charging/` | 2 — Charging and substation impacts | Block-to-substation assignment, charging profiles, managed charging, demand, energy, tariffs |
+
+Manuscript 2 does not refit adoption. It reads `data/inputs/adoption_forecast/tract_adoption_forecast.parquet`, which is Manuscript 1's tract forecast.
+
+Open either folder as its own workspace. Each has its own `src/evload`, `config/methodology.yaml`, `docs/`, `scripts/`, `tests/`, and `.cursor/rules`. Do not add a third pipeline at this repository root.
 
 ```bash
+cd manuscript-adoption
+python -m venv .venv && .venv/bin/pip install -e ".[dev,figures]"
 .venv/bin/python scripts/run.py --states VT
-.venv/bin/python scripts/run.py
-# same command again skips finished work; --force recomputes
-.venv/bin/python scripts/make_figures.py
+
+cd ../manuscript-charging
+python -m venv .venv && .venv/bin/pip install -e ".[dev,figures]"
+# place Manuscript 1's forecast at data/inputs/adoption_forecast/tract_adoption_forecast.parquet
+.venv/bin/python scripts/run.py --states VT
 ```
-
-## Layout
-
-| Path | Role |
-|---|---|
-| `src/evload/` | Pipeline package |
-| `scripts/` | Entrypoints (`run.py`, `make_figures.py`, analysis) |
-| `config/` | Methodology YAML |
-| `data/inputs/`, `data/outputs/` | Local data (mostly gitignored) |
-| `data/outputs/figures/` | Versioned publication figures + catalog README |
-| `analysis/` | Post-pipeline outputs (`tables/`, `findings/`, extension data); code in `src/evload/extensions/` |
-| `tests/` | Unit + optional slow one-state e2e |
-| `docs/` | Reviewed methodology, I/O, QA |
-
-Leftover empty module folders at the repo root (if present) are not part of the rebuild; do not extend them.

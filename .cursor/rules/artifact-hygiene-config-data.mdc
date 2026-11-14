@@ -1,6 +1,6 @@
 ---
 description: Config YAML and data/inputs vs data/outputs artifact rules
-globs: config/**,data/**
+globs: manuscript-adoption/config/**,manuscript-charging/config/**,manuscript-adoption/data/**,manuscript-charging/data/**
 alwaysApply: false
 ---
 

@@ -1,48 +1,19 @@
 ---
-description: Project map, source of truth, and how to run the EV load pipeline
+description: Split repository of two self-contained EV manuscripts
 alwaysApply: true
 ---
 
-# EV substation loading model
+# Two manuscripts
 
-Census-tract EV adoption → block-to-substation assignment → 15-minute charging load for every scenario `S` and managed-charging participation `X`.
+This workspace is the split of the integrated EV study. Do not recreate `src/`, `scripts/`, `config/`, `docs/`, or `tests/` at the repository root.
 
-## Source of truth
-
-- Reviewed methodology: `docs/` (especially `methodology.md`, `qa.md`, `glossary.md`)
-- Tunable parameters: `config/methodology.yaml` — do not hardcode these in Python
-- Implementation: `src/evload/`
-- How to run / I/O: `docs/pipeline.md`, `docs/inputs.md`, `docs/outputs.md`
-
-Old module folders (`Adoption Model/`, etc.) are leftovers; do not extend them.
-
-## Commands
-
-```bash
-.venv/bin/python scripts/run.py --states VT
-.venv/bin/python scripts/run.py          # skips finished work; --force recomputes
-.venv/bin/python scripts/make_figures.py
-.venv/bin/python scripts/make_figures.py --only 01 11 15
-```
-
-## Layout
-
-| Path | Role |
+| Folder | Manuscript |
 |---|---|
-| `src/evload/` | Pipeline package |
-| `scripts/` | Entrypoints (`run.py`, `make_figures.py`, analysis) |
-| `config/` | Methodology YAML |
-| `data/inputs/`, `data/outputs/` | Local data (mostly gitignored) |
-| `data/outputs/figures/` | Versioned publication figures |
-| `analysis/` | Post-pipeline outputs (`findings/`, `tables/`, extension data dirs); code in `src/evload/analysis/` and `src/evload/extensions/` |
-| `tests/` | Unit + optional slow one-state e2e |
+| `manuscript-adoption/` | Historical registrations, socioeconomic inputs, adoption model, tract EV forecasts |
+| `manuscript-charging/` | Substation assignment, charging profiles, managed charging, demand, energy, tariffs |
 
-## Artifact hygiene
+Manuscript 2 reads Manuscript 1's `tract_adoption_forecast.parquet`. It does not refit adoption.
 
-- Placement, git policy, and per-type rules: `artifact-hygiene-*.mdc` (layout always applies; others match `analysis/`, `docs/`, `data/`, `scripts/`).
+Each manuscript is a project root: `src/evload/`, `scripts/`, `config/methodology.yaml`, `docs/`, `data/`, `analysis/`, `tests/`, `.cursor/rules/`. When a rule says `src/evload` or `config/methodology.yaml`, resolve it inside the manuscript you are editing.
 
-## Agent defaults
-
-- Prefer `.venv/bin/python`; do not invent new pipeline stages without updating docs/QA
-- Do not commit secrets, large inputs under `data/inputs/{adoption,geography,charging}/`, or bulk `data/outputs/**` (figures are the exception)
-- Keep changes focused; sync docs when equations, schemas, or identities change
+The integrated pipeline remains on branch `methodology-rebuild`. Do not delete or retarget that branch from this workspace.

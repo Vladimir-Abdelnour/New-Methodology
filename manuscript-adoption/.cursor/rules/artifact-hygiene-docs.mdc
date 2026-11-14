@@ -1,0 +1,29 @@
+---
+description: Documentation and markdown artifact hygiene
+globs: docs/**,analysis/**/*.md,README.md,data/outputs/figures/**/*.md
+alwaysApply: false
+---
+
+# Documentation artifacts
+
+## Source of truth
+
+- Equations and symbols: `docs/methodology.md`, `docs/glossary.md` — update when `config/methodology.yaml` or pipeline behavior changes.
+- Schemas and paths: `docs/inputs.md`, `docs/outputs.md`, `docs/pipeline.md`.
+- QA identities: `docs/qa.md` — if outputs change, confirm identities still hold and adjust tests.
+
+## Publication figure catalogs
+
+- `data/outputs/figures/README.md` is the **master index** (figure number, image path, `source_data` parquet/csv).
+- `docs/figures.md` covers main-text figures; extend or cross-link when adding high-numbered supplement figures.
+- Every new publication figure: register row in README, set `source_data` to a path that exists after regeneration.
+
+## Findings vs docs
+
+- Do not duplicate long numeric tables in markdown when `analysis/tables/` already holds them — summarize and link.
+- When moving or renaming data paths, update **all** citations: findings, figure catalog, `docs/methodology.md`, extension READMEs, editor bundle scripts.
+
+## Style
+
+- Use repo-relative paths in backticks (`analysis/tables/...`, not machine-specific absolutes).
+- Keep README files at directory roots short: layout table + commands + pointer to `docs/` or `src/`.

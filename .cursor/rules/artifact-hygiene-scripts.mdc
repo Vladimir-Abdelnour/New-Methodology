@@ -1,6 +1,6 @@
 ---
 description: Script entrypoints, shell bundles, and Python import hygiene
-globs: scripts/**,analysis/**/*.sh,src/evload/extensions/**
+globs: manuscript-adoption/scripts/**,manuscript-charging/scripts/**,manuscript-adoption/src/evload/extensions/**,manuscript-charging/src/evload/extensions/**
 alwaysApply: false
 ---
 

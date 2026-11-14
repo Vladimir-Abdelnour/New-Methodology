@@ -1,0 +1,35 @@
+---
+description: Conventions for the src/evload pipeline and run.py
+globs: src/evload/**/*.py,scripts/run.py,tests/**/*.py
+alwaysApply: false
+---
+
+# Pipeline code
+
+## Structure
+
+- Package root: `src/evload/` — adoption, geospatial, charging, metrics, qa, figures
+- Paths/config: `evload.paths.Paths`, `load_methodology()` (or equivalent YAML loaders)
+- Orchestration: `pipeline.py`, checkpoints in `checkpoints.py`, workers in `workers.py`
+- IDs: use helpers in `ids.py`; do not invent ad-hoc GEOID/substation key formats
+
+## Compute behavior
+
+- Re-runs skip finished work; only `--force` recomputes
+- Prefer parquet for intermediate/final tables; schemas documented in `docs/outputs.md`
+- Respect RAM knobs from methodology config when adding parallelism
+- Do not bypass `evload.qa` gates; identities are listed in `docs/qa.md`
+
+## Coding norms
+
+- Match existing style: type hints on public functions, explicit Path usage, narrow try/except
+- Keep methodology numbers out of Python (see methodology-params rule)
+- Prefer identity/conservation checks over brittle exact float equality in tests
+- Mark full-state e2e with `@pytest.mark.slow`
+
+## Do not
+
+- Scatter scenario/`X`/year loops that disagree with `config/methodology.yaml`
+- Write large binary outputs into the repo tree outside `data/outputs/` (except versioned publication figures and documented `analysis/tables/` / extension outputs)
+- Reintroduce deleted legacy modules as the source of truth
+- Add `sys.path` hacks or duplicate package trees under `analysis/` — use `src/evload/extensions/` and `scripts/` (see `artifact-hygiene-scripts.mdc`)

@@ -1,0 +1,58 @@
+{
+  "library_unmanaged_weekday": {
+    "n": 168,
+    "median_hour": 19.0,
+    "p10_hour": 18.5,
+    "p90_hour": 19.25,
+    "share_6_to_9": 0.0,
+    "share_before_6": 0.0,
+    "share_after_9": 1.0
+  },
+  "library_managed_weekday": {
+    "n": 168,
+    "median_hour": 6.75,
+    "p10_hour": 6.25,
+    "p90_hour": 6.75,
+    "share_6_to_9": 1.0,
+    "share_before_6": 0.0,
+    "share_after_9": 0.0
+  },
+  "library_unmanaged_weekend": {
+    "n": 168,
+    "median_hour": 18.5,
+    "p10_hour": 18.25,
+    "p90_hour": 19.0,
+    "share_6_to_9": 0.0,
+    "share_before_6": 0.0,
+    "share_after_9": 1.0
+  },
+  "library_managed_weekend": {
+    "n": 168,
+    "median_hour": 8.75,
+    "p10_hour": 8.75,
+    "p90_hour": 8.75,
+    "share_6_to_9": 0.9761904761904762,
+    "share_before_6": 0.0,
+    "share_after_9": 0.023809523809523808
+  },
+  "substation_sample_regular_weekday": {
+    "n": 19784,
+    "median_hour": 18.5,
+    "p10_hour": 18.5,
+    "p90_hour": 18.5,
+    "share_6_to_9": 0.0,
+    "share_before_6": 0.0,
+    "share_after_9": 1.0
+  },
+  "substation_sample_smart100_weekday": {
+    "n": 19784,
+    "median_hour": 6.75,
+    "p10_hour": 6.75,
+    "p90_hour": 6.75,
+    "share_6_to_9": 1.0,
+    "share_before_6": 0.0,
+    "share_after_9": 0.0
+  },
+  "explicit_6_to_9_window_in_code": false,
+  "note": "max_delay is the EVI-Pro Lite managed strategy. Peak clock time is emergent from the library, not a hardcoded 06:00\u201309:00 window."
+}

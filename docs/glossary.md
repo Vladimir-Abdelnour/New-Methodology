@@ -21,7 +21,10 @@
 | $\ell^\sigma$ | Per-EV load (kW/EV), $\sigma \in \{U, M\}$ |
 | $\ell^X$ | Mix $(1 - X)\ell^U + X\ell^M$ |
 | $L^X$ | Substation incremental EV load $EV_{sub}\, \ell^X$ (kW) |
-| $\Delta P$, $\Delta E$ | Peak kW and annual kWh of incremental EV load |
+| $\Delta P$, $\Delta E$ | Peak kW and annual kWh of incremental EV load (all 96 intervals) |
+| $\mathcal{T}_{\mathrm{peak}}$ | Summer peak-demand hours, 12:00–8:00 p.m. local (`peak_window` in YAML) |
+| $\Delta P^{\mathrm{peak},X}$ | Max incremental EV kW inside $\mathcal{T}_{\mathrm{peak}}$ |
+| $\Delta P_{\mathrm{deferral}}^{\mathrm{peak}}$ | Peak-period Eq. 29: $\Delta P^{\mathrm{peak},0} - \Delta P^{\mathrm{peak},1}$ |
 | Voronoi_ID | Substation service-area identifier from the block mapping |
 | SERVICE | Utility / retail-service identifier on the mapping |
 | U / M | Unmanaged = `min_delay`; managed = `max_delay` |

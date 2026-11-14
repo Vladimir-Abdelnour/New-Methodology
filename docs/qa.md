@@ -22,6 +22,24 @@ Tests in `tests/test_qa_identities.py` must hold. Pipeline QA tables under `data
 | 16 | Explicit zero-padded IDs (tract 11, county 5, block 15) | `explicit_ids.parquet` |
 | 17 | Reproducibility manifest written every full run | `reproducibility_manifest.json` |
 
+Hard pipeline gates (abort the run) in `src/evload/qa/gates.py`:
+
+- $R_i$, $K_{i,S}$, historical penetration, and forecast $f_{i,y,S}$ outside $[0,1]$
+- duplicated tract-year or tract-scenario-year records
+- parent conservation `failed_conservation`
+- national scenario conservation miss
+- incomplete EVI-Pro library or reversed U=`min_delay` / M=`max_delay` mapping
+
+Historical source exceptions (recorded, not silent clips):
+
+- STATE parent EV is the AFDC residual after ZIP/county allocation
+- `source_exception_capacity` / `source_exception_parent_exceeds_fleet` when $EV_g >$ local fleet
+- `source_exception_afdc_implausible` (scrambled AFDC Electric (EV) cells)
+- `source_exception_zip_collapse` (failed ZIP extract)
+- Tract-year diagnostics in `historical_penetration_qa.parquet` (YoY jumps, parent-geography discontinuities, repeated values)
+
+The stored EVI-Pro library has identical `kw_per_ev` series for PHEV20 vs PHEV50 and BEV100 vs BEV250 (distinct `profile_id` / metadata; not a join bug). U/M, class, DVMT, temperature, and weekday/weekend differ. See `library_verification.parquet`.
+
 Additional flagged (not hidden) limits:
 
 - Education table has 854 counties (`r_edu_imputed`)

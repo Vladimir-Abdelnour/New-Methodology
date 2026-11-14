@@ -1,4 +1,10 @@
-"""Part 5 — tract → block → substation EV allocation."""
+"""Part 5 — tract → block → substation EV allocation.
+
+Block → Voronoi assignment is the prebuilt geospatial product
+(`{ST}_mapping.csv`). Duplicate GEOIDs are resolved the same way as
+`docs-pre-rebuild` `aggregate_ev_by_substation.py`: prefer the row whose
+SERVICE matches the Voronoi_ID territory prefix, otherwise keep first.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +13,8 @@ import pandas as pd
 
 from evload.ids import standardize_block_geoid
 from evload.paths import Paths, load_methodology
+
+PREBUILT_SUBSTATIONS = "prebuilt_substations.parquet"
 
 
 def load_mappings(paths: Paths, states: list[str] | None = None) -> pd.DataFrame:
@@ -24,16 +32,54 @@ def load_mappings(paths: Paths, states: list[str] | None = None) -> pd.DataFrame
     return pd.concat(frames, ignore_index=True)
 
 
-def prepare_block_crosswalk(mapping: pd.DataFrame) -> pd.DataFrame:
+def load_prebuilt_substations(paths: Paths) -> pd.DataFrame:
+    """Frozen (SERVICE, Voronoi_ID) universe from the prebuilt mapping resolver."""
+    path = paths.geography_inputs / PREBUILT_SUBSTATIONS
+    if not path.exists():
+        return pd.DataFrame(columns=["SERVICE", "Voronoi_ID"])
+    df = pd.read_parquet(path)
+    need = {"SERVICE", "Voronoi_ID"}
+    missing = need - set(df.columns)
+    if missing:
+        raise ValueError(f"{path} missing columns {sorted(missing)}")
+    out = df[list(need)].copy()
+    out["SERVICE"] = out["SERVICE"].astype(str).str.strip()
+    out["Voronoi_ID"] = out["Voronoi_ID"].astype(str).str.strip()
+    return out.drop_duplicates()
+
+
+def resolve_block_assignments(mapping: pd.DataFrame) -> pd.DataFrame:
+    """One Voronoi per census block, matching the pre-rebuild integrator."""
     df = mapping.copy()
     df["GEOID"] = df["GEOID"].map(standardize_block_geoid)
     df = df[df["GEOID"].notna()].copy()
-    df = df.drop_duplicates(subset=["GEOID"], keep="first")
+    df["Voronoi_ID"] = df["Voronoi_ID"].astype(str).str.strip()
+    df["SERVICE"] = df["SERVICE"].astype(str).str.strip()
+    df["STATE"] = df["STATE"].astype(str).str.strip().str.upper()
+    prefix = df["Voronoi_ID"].str.split("-", n=1).str[0]
+    mismatch = prefix != df["SERVICE"]
+    df.loc[mismatch, "SERVICE"] = prefix.loc[mismatch]
+    dup = df.duplicated(subset=["GEOID"], keep=False)
+    if dup.any():
+        df["_service_match"] = (df["SERVICE"] == prefix).astype(int)
+        df = (
+            df.sort_values(
+                ["GEOID", "_service_match", "Voronoi_ID"],
+                ascending=[True, False, True],
+            )
+            .drop_duplicates(subset=["GEOID"], keep="first")
+            .drop(columns=["_service_match"])
+        )
+    else:
+        df = df.drop_duplicates(subset=["GEOID"], keep="first")
     df["tract_id"] = df["GEOID"].str[:11]
     df["county_id"] = df["GEOID"].str[:5]
-    n_blocks = df.groupby("tract_id")["GEOID"].transform("nunique")
-    df["N_blocks"] = n_blocks
+    df["N_blocks"] = df.groupby("tract_id")["GEOID"].transform("nunique")
     return df
+
+
+def prepare_block_crosswalk(mapping: pd.DataFrame) -> pd.DataFrame:
+    return resolve_block_assignments(mapping)
 
 
 def duplicate_assignment_qa(mapping: pd.DataFrame) -> pd.DataFrame:
@@ -54,8 +100,15 @@ def allocate_substation_evs(
     forecast: pd.DataFrame,
     mapping: pd.DataFrame,
     rel_tol: float,
+    prebuilt: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    blocks = prepare_block_crosswalk(mapping)
+    blocks = resolve_block_assignments(mapping)
+    if prebuilt is not None and not prebuilt.empty:
+        keys = prebuilt[["SERVICE", "Voronoi_ID"]].drop_duplicates()
+        blocks = blocks.merge(keys, on=["SERVICE", "Voronoi_ID"], how="inner")
+        if not blocks.empty:
+            blocks = blocks.copy()
+            blocks["N_blocks"] = blocks.groupby("tract_id")["GEOID"].transform("nunique")
     n_by_tract = blocks.groupby("tract_id", as_index=False).agg(N_blocks=("GEOID", "nunique"))
     fc = forecast.merge(n_by_tract, on="tract_id", how="left")
     missing_blocks = fc[fc["N_blocks"].isna()].copy()
@@ -95,8 +148,8 @@ def allocate_substation_evs(
         )
         .agg(EV_sub=("EV_sub_c", "sum"))
     )
-    check = county_sub.groupby(["Voronoi_ID", "SERVICE", "scenario", "year"], as_index=False)["EV_sub_c"].sum()
-    check = check.merge(sub, on=["Voronoi_ID", "SERVICE", "scenario", "year"], how="left")
+    check = county_sub.groupby(["Voronoi_ID", "SERVICE", "STATE", "scenario", "year"], as_index=False)["EV_sub_c"].sum()
+    check = check.merge(sub, on=["Voronoi_ID", "SERVICE", "STATE", "scenario", "year"], how="left")
     check["rel_diff"] = np.divide(
         (check["EV_sub_c"] - check["EV_sub"]).abs(),
         check["EV_sub"].abs(),
@@ -137,4 +190,5 @@ def run_allocation(forecast: pd.DataFrame, paths: Paths | None = None, states: l
     paths = paths or Paths()
     methodology = load_methodology(paths)
     mapping = load_mappings(paths, states=states)
-    return allocate_substation_evs(forecast, mapping, float(methodology["conservation_rel_tol"]))
+    prebuilt = load_prebuilt_substations(paths)
+    return allocate_substation_evs(forecast, mapping, float(methodology["conservation_rel_tol"]), prebuilt=prebuilt)

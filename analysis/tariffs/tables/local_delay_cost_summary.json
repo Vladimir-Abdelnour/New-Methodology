@@ -1,0 +1,134 @@
+{
+  "definition": "\u0394C_u = C_u,max_delay - C_u,min_delay, with C_u,s = sum_t p_u,t P_u,s,t \u0394t. P_u,s is the 2050 S=1.00 EV-weighted weekday county profile.",
+  "delta_t_h": 0.25,
+  "profile": "utility-weighted weekday county profiles, unmanaged=min_delay and managed=max_delay, 2050 S=1.00",
+  "profile_year": 2050,
+  "profile_scenario": 1.0,
+  "median_kwh_min_delay": 10.553,
+  "median_kwh_max_delay": 10.563,
+  "max_abs_kwh_gap": 0.0125,
+  "min_profile_ev_coverage": 0.9994,
+  "material_price_spread_usd_per_kwh": 0.01,
+  "no_material_delta_usd_per_ev_weekday": 0.01,
+  "n_utilities": 215,
+  "n_priced_usd": 185,
+  "n_not_priced": 30,
+  "not_priced_reasons": {
+    "no_hourly_schedule": 12,
+    "adopted_profile_without_dollar_schedule": 11,
+    "no_utility_weighted_profile": 7
+  },
+  "incentive_counts": {
+    "favors_max_delay": 87,
+    "no_material_incentive": 95,
+    "does_not_favor_max_delay": 3
+  },
+  "flat_schedule_count": 90,
+  "flat_max_abs_delta_c_usd": 0.003198,
+  "within_day_spread_count": 95,
+  "within_day_spread_incentive_counts": {
+    "favors_max_delay": 87,
+    "no_material_incentive": 5,
+    "does_not_favor_max_delay": 3
+  },
+  "median_delta_c_within_day_spread": -0.1677,
+  "does_not_favor_max_delay": [
+    {
+      "utility_name": "VERSANT POWER",
+      "tariff_archetype": "whole_home_tou",
+      "delta_c_usd": 0.1862,
+      "price_spread_usd": 0.1043,
+      "high_price_hours": "00:00\u201308:00; 21:00\u201324:00"
+    },
+    {
+      "utility_name": "MIDDLE TENNESSEE E M C",
+      "tariff_archetype": "whole_home_tou",
+      "delta_c_usd": 0.0212,
+      "price_spread_usd": 0.04,
+      "high_price_hours": "04:00\u201322:00"
+    },
+    {
+      "utility_name": "OKLAHOMA ELECTRIC COOP INC",
+      "tariff_archetype": "ev_specific_tou",
+      "delta_c_usd": 0.0208,
+      "price_spread_usd": 0.04,
+      "high_price_hours": "05:00\u201321:00"
+    }
+  ],
+  "timing_sketch_count": 11,
+  "timing_sketch_negative": 9,
+  "timing_sketch_against_max_delay": [
+    {
+      "utility_name": "NEBRASKA PUBLIC POWER DISTRICT",
+      "high_price_hours": "09:00\u201316:00",
+      "research_peak_hours": "",
+      "timing_sketch_delta": 0.4875
+    },
+    {
+      "utility_name": "THE TOLEDO EDISON CO",
+      "high_price_hours": "14:00\u201318:00",
+      "research_peak_hours": "14:00-18:00",
+      "timing_sketch_delta": 0.0111
+    }
+  ],
+  "share_substations_priced": 0.912,
+  "share_priced_substations_favoring_max_delay": 0.7192,
+  "share_priced_substations_no_material_incentive": 0.2755,
+  "share_priced_substations_not_favoring_max_delay": 0.0053,
+  "by_archetype": [
+    {
+      "tariff_archetype": "demand_dynamic_cpp",
+      "tariff_archetype_label": "Demand / dynamic / CPP",
+      "n": 12,
+      "n_favors_max_delay": 9,
+      "n_no_material_incentive": 3,
+      "n_does_not_favor_max_delay": 0,
+      "median_delta_c_usd": -0.1258
+    },
+    {
+      "tariff_archetype": "ev_specific_tou",
+      "tariff_archetype_label": "EV-specific TOU",
+      "n": 22,
+      "n_favors_max_delay": 20,
+      "n_no_material_incentive": 1,
+      "n_does_not_favor_max_delay": 1,
+      "median_delta_c_usd": -0.1864
+    },
+    {
+      "tariff_archetype": "flat",
+      "tariff_archetype_label": "Flat / non-time-varying",
+      "n": 80,
+      "n_favors_max_delay": 0,
+      "n_no_material_incentive": 80,
+      "n_does_not_favor_max_delay": 0,
+      "median_delta_c_usd": 0.0007
+    },
+    {
+      "tariff_archetype": "managed_charging_no_ev_tariff",
+      "tariff_archetype_label": "Managed-charging program (no EV tariff)",
+      "n": 1,
+      "n_favors_max_delay": 0,
+      "n_no_material_incentive": 1,
+      "n_does_not_favor_max_delay": 0,
+      "median_delta_c_usd": 0.001
+    },
+    {
+      "tariff_archetype": "unresolved",
+      "tariff_archetype_label": "Unresolved",
+      "n": 2,
+      "n_favors_max_delay": 2,
+      "n_no_material_incentive": 0,
+      "n_does_not_favor_max_delay": 0,
+      "median_delta_c_usd": -0.1574
+    },
+    {
+      "tariff_archetype": "whole_home_tou",
+      "tariff_archetype_label": "Whole-home TOU",
+      "n": 68,
+      "n_favors_max_delay": 56,
+      "n_no_material_incentive": 10,
+      "n_does_not_favor_max_delay": 2,
+      "median_delta_c_usd": -0.1276
+    }
+  ]
+}

@@ -299,17 +299,19 @@ def run_substation_profiles(
     county_profiles: pd.DataFrame,
     paths: Paths | None = None,
     force: bool = False,
+    fingerprint: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Blend and write one state at a time. Skip states whose parquet already exists.
+    """Blend and write one state at a time.
 
-    Large states are split into Voronoi chunks and streamed to parquet so the
-    process stays inside compute.ram_budget_gb. Full series lives on disk.
+    Skip a state's parquet only when this run fingerprint still matches the
+    checkpoint (so a methodology change cannot reuse stale EV-weighted profiles).
     """
     paths = paths or Paths()
     methodology = load_methodology(paths)
     smart = [float(x) for x in methodology["smart_participation"]]
     tol = float(methodology["energy"]["mismatch_rel_tol"])
     labels = scenario_labels(methodology)
+    from evload.checkpoints import stage_complete
     from evload.workers import effective_ram_budget_gb
 
     ram_budget = effective_ram_budget_gb(paths)
@@ -317,12 +319,14 @@ def run_substation_profiles(
     n_years = len(methodology["forecast_years"])
     paths.out_substation_profiles.mkdir(parents=True, exist_ok=True)
 
+    charging_done = bool(fingerprint) and stage_complete(paths, fingerprint, "charging", [])
+
     ev = county_sub_ev
     states = sorted(ev["STATE"].dropna().astype(str).unique())
     mismatch_parts: list[pd.DataFrame] = []
 
     for i, st in enumerate(states, start=1):
-        if not force and state_profiles_complete(paths, st, labels):
+        if not force and charging_done and state_profiles_complete(paths, st, labels):
             log(f"  skip {st} profiles ({i}/{len(states)} already on disk)")
             continue
         log(f"  {st} profiles ({i}/{len(states)})")

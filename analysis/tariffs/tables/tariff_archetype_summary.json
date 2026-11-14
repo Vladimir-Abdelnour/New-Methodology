@@ -1,0 +1,23 @@
+{
+  "n_utilities": 215,
+  "archetype_counts": {
+    "flat": 84,
+    "whole_home_tou": 81,
+    "ev_specific_tou": 22,
+    "demand_dynamic_cpp": 13,
+    "managed_charging_no_ev_tariff": 1,
+    "unresolved": 14
+  },
+  "archetype_labels": {
+    "Flat / non-time-varying": 84,
+    "Whole-home TOU": 81,
+    "EV-specific TOU": 22,
+    "Demand / dynamic / CPP": 13,
+    "Managed-charging program (no EV tariff)": 1,
+    "Unresolved": 14
+  },
+  "n_temporal_tariff_archetype": 116,
+  "n_with_hourly_price_signal": 107,
+  "n_temporal_with_hourly_signal": 106,
+  "hourly_signal_spread_threshold": 0.01
+}

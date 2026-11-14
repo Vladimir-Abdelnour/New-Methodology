@@ -58,7 +58,54 @@ def verify_library(library: pd.DataFrame, assumptions: dict | None = None) -> di
     unmanaged = library[library["strategy"] == "unmanaged"]
     if not unmanaged.empty and set(unmanaged["res_charging"].unique()) - {"min_delay"}:
         issues.append("unmanaged res_charging should be min_delay")
+    if not unmanaged.empty and "work_charging" in unmanaged.columns and set(unmanaged["work_charging"].unique()) - {"min_delay"}:
+        issues.append("unmanaged work_charging should be min_delay")
     managed = library[library["strategy"] == "managed"]
     if not managed.empty and set(managed["res_charging"].unique()) - {"max_delay"}:
         issues.append("managed res_charging should be max_delay")
-    return {"ok": not issues, "issues": issues, "n_profile_id": int(n_id)}
+    if not managed.empty and "work_charging" in managed.columns and set(managed["work_charging"].unique()) - {"max_delay"}:
+        issues.append("managed work_charging should be max_delay")
+
+    range_identical = _range_archetype_identity(library)
+    return {
+        "ok": not issues,
+        "issues": issues,
+        "n_profile_id": int(n_id),
+        "unmanaged_is_min_delay": not any("unmanaged" in i for i in issues),
+        "managed_is_max_delay": not any("managed" in i for i in issues),
+        "phev20_equals_phev50_n": int(range_identical["phev"]),
+        "bev100_equals_bev250_n": int(range_identical["bev"]),
+        "range_archetype_note": range_identical["note"],
+    }
+
+
+def _range_archetype_identity(library: pd.DataFrame) -> dict:
+    """Count exact weekday-vector matches of PHEV20/PHEV50 and BEV100/BEV250."""
+    wd = library[library["day_type"] == "weekday"] if "day_type" in library.columns else library
+    if wd.empty or "kw_per_ev" not in wd.columns:
+        return {"phev": 0, "bev": 0, "note": "no weekday series"}
+
+    def _vec(sub: pd.DataFrame) -> bytes | None:
+        if sub.empty:
+            return None
+        return sub.sort_values("time_index")["kw_per_ev"].to_numpy().tobytes()
+
+    phev = bev = 0
+    n_grid = 0
+    for keys, g in wd.groupby(["mean_dvmt", "temp_c", "class_dist", "strategy"], sort=False):
+        n_grid += 1
+        a = _vec(g[g["pev_type"] == "PHEV20"])
+        b = _vec(g[g["pev_type"] == "PHEV50"])
+        if a is not None and a == b:
+            phev += 1
+        c = _vec(g[g["pev_type"] == "BEV100"])
+        d = _vec(g[g["pev_type"] == "BEV250"])
+        if c is not None and c == d:
+            bev += 1
+    note = (
+        f"Stored library: PHEV20 matches PHEV50 in {phev}/{n_grid} weekday grids; "
+        f"BEV100 matches BEV250 in {bev}/{n_grid}. Checkpoint files have distinct "
+        f"metadata (not a join bug); kw_per_ev series are identical. Other dimensions "
+        f"(class, strategy, day type, DVMT, temperature) differ."
+    )
+    return {"phev": phev, "bev": bev, "note": note}

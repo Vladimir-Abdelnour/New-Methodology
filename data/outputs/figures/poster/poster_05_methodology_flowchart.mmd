@@ -1,0 +1,93 @@
+flowchart TB
+
+    subgraph TOP[" "]
+        direction LR
+
+        subgraph S1["1. EV Adoption"]
+            direction TB
+            A1["Inputs
+Registrations, demographics,
+incentives, scenarios"]
+            P1["Downscale history
+to tracts"]
+            P2["Calibrate 2050
+adoption levels"]
+            P3["Fit logistic
+growth curves"]
+            O1["Output
+Tract EV counts"]
+            A1 --> P1 --> P2 --> P3 --> O1
+        end
+
+        subgraph S2["2. Geospatial Assignment"]
+            direction TB
+            A2["Inputs
+Utility territories,
+substations, census geography"]
+            P4["Create Voronoi
+service areas"]
+            P5["Assign tract EVs
+to census blocks"]
+            P6["Aggregate EVs
+to substations"]
+            O2["Output
+Substation EV counts"]
+            A2 --> P4 --> P5 --> P6 --> O2
+        end
+
+        subgraph S3["3. Charging Profiles"]
+            direction TB
+            A3["Inputs
+EVI-Pro Lite, VMT,
+climate, fleet mix"]
+            P7["Build charging
+profile library"]
+            P8["Blend county-specific
+profiles"]
+            P9["Apply managed charging
+scenarios"]
+            O3["Output
+15-min load profiles"]
+            A3 --> P7 --> P8 --> P9 --> O3
+        end
+    end
+
+    O1 --> J["Integrate
+Where EVs grow × Where they connect × When they charge"]
+    O2 --> J
+    O3 --> J
+
+    subgraph S4["4. Substation Loading Analysis"]
+        direction LR
+        P10["Construct substation EV load"]
+        P11["Quantify incremental loading"]
+        subgraph MET[" "]
+            direction TB
+            M1["Peak power increase"]
+            M2["Energy throughput increase"]
+            M3["Peak deferral potential"]
+        end
+        P12["Compare by year, location, and scenario"]
+        subgraph OUT[" "]
+            direction TB
+            O4["High-load substations"]
+            O5["Managed-charging opportunity areas"]
+        end
+        J --> P10 --> P11 --> MET --> P12 --> OUT
+    end
+
+    classDef input fill:#DBEAFE,stroke:#2563EB,color:#0F172A,stroke-width:1.5px;
+    classDef process fill:#FEF3C7,stroke:#D97706,color:#0F172A,stroke-width:1.5px;
+    classDef output fill:#DCFCE7,stroke:#16A34A,color:#0F172A,stroke-width:1.5px;
+    classDef integration fill:#E0F2FE,stroke:#0369A1,color:#0F172A,stroke-width:2.5px;
+    classDef metric fill:#F3E8FF,stroke:#7E22CE,color:#0F172A,stroke-width:1.5px;
+
+    class A1,A2,A3 input;
+    class P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12 process;
+    class O1,O2,O3,O4,O5 output;
+    class J integration;
+    class M1,M2,M3 metric;
+
+    style TOP fill:none,stroke:none
+    style MET fill:none,stroke:none
+    style OUT fill:none,stroke:none

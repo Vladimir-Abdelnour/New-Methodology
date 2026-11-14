@@ -24,6 +24,11 @@ Workers default to what fits in **12 GB RAM** (`config/methodology.yaml` `comput
 
 `--states` is two-letter USPS codes (`VT`, `CO`). Omit it for CONUS. There is no `--states all`. `--years` keeps a subset of forecast years after the logistic step. `--no-figures` skips plotting.
 
+At the end of every completed pipeline run, two archives are written under `data/outputs/`:
+
+- `outputs_data.zip` — adoption, geospatial, charging, metrics, qa, and figure parquet sidecars
+- `outputs_images.zip` — publication PNGs (plus figure README / FIGURES.md when present)
+
 Equivalent API:
 
 ```python

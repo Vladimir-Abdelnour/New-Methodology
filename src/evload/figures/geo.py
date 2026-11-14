@@ -225,17 +225,24 @@ def prepare_layers(gdf, states, join_cols: str | tuple[str, ...], unit_name: str
     )
 
 
-def add_usa_panel(fig, spec, plt):
-    """CONUS Albers panel with Alaska and Hawaii insets."""
+def add_usa_panel(fig, spec, plt, *, alaska: bool = True, hawaii: bool = True):
+    """CONUS Albers panel with optional Alaska and Hawaii insets.
+
+    Insets default to the six-year map layout. Pass ``alaska=False`` to leave
+    that corner for the continental map.
+    """
     from evload.figures.style import INSET_SPINE, OCEAN
 
     ax = fig.add_subplot(spec)
     ax.set_facecolor(OCEAN)
-    ax.set_aspect("equal")
+    ax.set_aspect("equal", adjustable="box")
     ax.set_axis_off()
-    ax_ak = ax.inset_axes([0.00, 0.00, 0.28, 0.38])
-    ax_hi = ax.inset_axes([0.30, 0.02, 0.20, 0.18])
-    for inset in (ax_ak, ax_hi):
+    ax_ak = ax.inset_axes([0.00, 0.00, 0.28, 0.38]) if alaska else None
+    hi_box = [0.30, 0.02, 0.20, 0.18] if alaska else [0.00, 0.00, 0.15, 0.16]
+    ax_hi = ax.inset_axes(hi_box) if hawaii else None
+    for inset, label in ((ax_ak, "AK"), (ax_hi, "HI")):
+        if inset is None:
+            continue
         inset.set_facecolor(OCEAN)
         inset.set_aspect("equal")
         inset.set_xticks([])
@@ -243,8 +250,7 @@ def add_usa_panel(fig, spec, plt):
         for spine in inset.spines.values():
             spine.set_color(INSET_SPINE)
             spine.set_linewidth(0.4)
-    ax_ak.set_title("AK", fontsize=6, pad=1, color="#555555")
-    ax_hi.set_title("HI", fontsize=6, pad=1, color="#555555")
+        inset.set_title(label, fontsize=6, pad=1, color="#555555")
     return ax, ax_ak, ax_hi
 
 
@@ -295,10 +301,12 @@ def draw_usa_choropleth(
     *,
     show_ak: bool = True,
     show_hi: bool = True,
+    value_agg: str = "sum",
 ):
     """Join values onto polygon layers and draw CONUS + insets.
 
     `values` must contain `layers.join_key` and `value_col`.
+    Use ``value_agg='first'`` for precomputed ratios or categorical fields.
     """
     ax, ax_ak, ax_hi = axes
     keys = list(layers.join_cols)
@@ -306,7 +314,9 @@ def draw_usa_choropleth(
     if missing:
         raise KeyError(f"Value table missing join columns {missing}")
     work = values[keys + [value_col]].copy()
-    if pd.api.types.is_numeric_dtype(work[value_col]):
+    if value_agg == "first":
+        val = work.drop_duplicates(keys, keep="first")
+    elif value_agg == "sum" and pd.api.types.is_numeric_dtype(work[value_col]):
         val = work.groupby(keys, as_index=False)[value_col].sum()
     else:
         val = work.drop_duplicates(keys, keep="first")
@@ -321,18 +331,18 @@ def draw_usa_choropleth(
     _plot_layer(ax, conus, value_col, cmap, norm)
     _plot_state_outlines(ax, layers.state_conus, linewidth=0.28)
 
-    if show_ak and layers.ak is not None and len(layers.ak):
+    if show_ak and ax_ak is not None and layers.ak is not None and len(layers.ak):
         ak = _join(layers.ak)
         _plot_layer(ax_ak, ak, value_col, cmap, norm)
         _plot_state_outlines(ax_ak, layers.state_ak, linewidth=0.4)
-    else:
+    elif ax_ak is not None:
         ax_ak.set_visible(False)
 
-    if show_hi and layers.hi is not None and len(layers.hi):
+    if show_hi and ax_hi is not None and layers.hi is not None and len(layers.hi):
         hi = _join(layers.hi)
         _plot_layer(ax_hi, hi, value_col, cmap, norm)
         _plot_state_outlines(ax_hi, layers.state_hi, linewidth=0.4)
-    else:
+    elif ax_hi is not None:
         ax_hi.set_visible(False)
 
     n_poly = int(

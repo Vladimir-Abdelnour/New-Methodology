@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from evload.figures.publication import select_representative_tracts
-from evload.figures.style import charging_name, inspect_count_scale, inspect_peak_scale, scenario_corner_label
+from evload.figures.style import charging_name, inspect_count_scale, inspect_peak_scale, ratio_sensitive_peak_norm, scenario_corner_label
 
 
 def test_scenario_corner_uses_s_not_n():
@@ -39,6 +39,18 @@ def test_peak_scale_positive():
     assert kind == "log"
     assert vmin > 0
     assert vmax > vmin
+
+
+def test_ratio_sensitive_norm_moves_typical_smart_factor():
+    rng = np.random.default_rng(0)
+    regular = np.exp(rng.normal(0.8, 1.1, size=5000))
+    ratio = 1.166
+    norm = ratio_sensitive_peak_norm(np.r_[regular, regular * ratio], center=float(np.median(regular)), typical_ratio=ratio, delta=0.22)
+    med = float(np.median(regular))
+    jump = float(norm(med * ratio) - norm(med))
+    assert 0.12 < jump < 0.35
+    assert 0.0 <= float(norm(norm.vmin)) <= 0.05
+    assert 0.95 <= float(norm(norm.vmax)) <= 1.0
 
 
 def test_representative_tracts_cover_strata():
@@ -92,7 +104,11 @@ def test_figure_catalog_covers_requested_set():
     from evload.figures.publication import FIGURE_CATALOG
 
     ids = [row["figure"] for row in FIGURE_CATALOG]
-    assert ids == [str(i) for i in range(1, 10)] + ["10A", "10B"] + [str(i) for i in range(11, 16)]
+    required = [str(i) for i in range(1, 10)] + ["10A", "10B"] + [str(i) for i in range(11, 16)]
+    for rid in required:
+        assert rid in ids
+    for extra in ("8S", "10C", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"):
+        assert extra in ids
     for row in FIGURE_CATALOG:
         assert row["geographic_resolution"]
         assert row["units"]

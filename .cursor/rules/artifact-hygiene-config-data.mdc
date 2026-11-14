@@ -1,0 +1,30 @@
+---
+description: Config YAML and data/inputs vs data/outputs artifact rules
+globs: config/**,data/**
+alwaysApply: false
+---
+
+# Config and data artifacts
+
+## Config (`config/`)
+
+- **methodology.yaml**: scenarios `S`, smart `X`, years, EAPI weights, energy calendar, RAM limits — single source for tunables.
+- **assumptions.yaml**: non-methodology assumptions consumed by specific stages.
+- Changing a number: edit YAML → update `docs/methodology.md` (and glossary if symbols change) → run relevant tests/QA.
+
+## Inputs (`data/inputs/`)
+
+- Bulk adoption, geography, charging: **gitignored** — do not commit HIFLD, ACS extracts, or registration dumps.
+- **Versioned exception**: `data/inputs/evi_pro_library/` (basis profiles) — keep in repo per project policy.
+- Boundaries cache: `data/inputs/geography/boundaries/` when used; document provenance in `docs/inputs.md`.
+
+## Pipeline outputs (`data/outputs/`)
+
+- Default: **gitignored** entire tree except `data/outputs/figures/**` (publication bundle).
+- Metrics, charging profiles, QA manifests: regenerate with `scripts/run.py`; do not hand-copy parquets into the repo for “convenience.”
+- Figure build caches: `data/outputs/figures/_cache/` only — gitignored.
+
+## Formats
+
+- Prefer **parquet** for pipeline and analysis tables; document columns in `docs/outputs.md` when schemas are part of the contract.
+- Avoid committing `.DS_Store`, stray `Untitled` files, or editor temp files under `data/`.

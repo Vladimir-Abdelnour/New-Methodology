@@ -1,0 +1,40 @@
+{
+  "source": "https://apps.openei.org/USURDB/download/usurdb.json.gz",
+  "source_sha256": "419b2a89cb81e2f84f66c37b7ceea642d36ffd3bd1b3b0d7469f0455511f82de",
+  "source_bytes": 15274489,
+  "n_usurdb_rates": 63298,
+  "definitions": {
+    "tou": "Weekday energy price varies by at least $0.01/kWh within a day. Export and customer-generation rates are excluded from the TOU and EV flags.",
+    "tiered": "Price varies by usage block, not by hour.",
+    "seasonal": "Price varies by month, not within the day.",
+    "system_peak_window": "12:00-20:00. overlap_class=full means every one of those eight hours is a maximum-price hour. high_price_contained_in_12_20 means every maximum-price hour falls inside that window.",
+    "summer_low_hours": "Hours at the minimum weekday energy price in the summer month with the largest price spread, preferring July.",
+    "temporal_rate": "Prefer a retail EV time-of-use rate, otherwise the most recently revised retail time-of-use rate. Single-phase is preferred over three-phase.",
+    "closed_or_frozen": "Rate name or description says closed, frozen, legacy, superseded, obsolete, or grandfathered."
+  },
+  "counts": {
+    "as_of": "2026-10-05",
+    "n_utilities": 215,
+    "n_matched_current_residential": 201,
+    "n_not_in_usurdb": 7,
+    "n_no_residential_rates": 6,
+    "n_historical_residential_only": 1,
+    "n_with_tou": 95,
+    "n_with_tou_revised_since_2023": 74,
+    "n_with_ev_rate": 23,
+    "n_with_ev_tou": 22,
+    "n_tou_overlapping_12_20": 95,
+    "n_recent_tou_overlapping_12_20": 73,
+    "n_default_is_tou": 2,
+    "n_temporal_overlap_partial": 61,
+    "n_temporal_overlap_full": 33,
+    "n_temporal_overlap_none": 1,
+    "n_temporal_high_price_contained_in_12_20": 38,
+    "n_temporal_overnight_cheaper": 92,
+    "n_delivery_only": 0,
+    "n_revised_since_2023": 110,
+    "material_spread_usd_per_kwh": 0.01,
+    "system_peak_window": "12:00-20:00",
+    "summer_months": "June-September"
+  }
+}

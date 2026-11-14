@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-import json
-from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 
 from evload.adoption.eapi import load_and_compute_eapi
 from evload.adoption.fleet import load_and_allocate_fleet
-from evload.adoption.historical import downscale_historical
+from evload.adoption.historical import downscale_historical, historical_penetration_qa, penetration_gate_summary
 from evload.adoption.logistic import forecast_trajectories
 from evload.adoption.scenarios import calibrate_scenarios
 from evload.charging.county_profiles import run_county_profiles
@@ -22,11 +20,13 @@ from evload.checkpoints import (
     run_fingerprint,
     stage_complete,
 )
-from evload.geospatial.allocate import run_allocation
+from evload.geospatial.allocate import load_mappings, run_allocation
 from evload.ids import standardize_county_id, standardize_tract_id
 from evload.metrics.substation import run_metrics
 from evload.paths import Paths, load_methodology
 from evload.progress import log
+from evload.qa.gates import run_adoption_gates, run_charging_gates, run_geospatial_gates
+from evload.qa.manifest import write_reproducibility_manifest
 from evload.workers import n_workers, set_ram_budget_override, set_worker_override
 
 
@@ -89,6 +89,11 @@ def run_adoption(
     scope = ", ".join(states) if states else "all states"
     years = methodology["forecast_years"]
     log(f"Adoption: EAPI + income/education/incentives ({scope})")
+    eapi_cfg = methodology["eapi"]
+    log(
+        f"  EAPI weights (resolved): w_inc={float(eapi_cfg['w_inc'])}  "
+        f"w_edu={float(eapi_cfg['w_edu'])}  w_state={float(eapi_cfg['w_state'])}"
+    )
     eapi = load_and_compute_eapi(paths)
     eapi = _filter_states(eapi, states)
     log(f"  tracts with EAPI: {len(eapi):,}")
@@ -124,6 +129,12 @@ def run_adoption(
     historic, hist_qa = downscale_historical(fleet, paths, state_year=state_year)
     n_fail = int((hist_qa["status"].astype(str).str.startswith("failed")).sum()) if not hist_qa.empty else 0
     log(f"  historic rows: {len(historic):,}  failed geographies in QA: {n_fail:,}")
+    pen_summary = penetration_gate_summary(historic)
+    log(
+        f"  historical penetration QA: lt0={pen_summary['n_penetration_lt_0']}  "
+        f"gt1={pen_summary['n_penetration_gt_1']}  max={pen_summary['max_historical_penetration']}"
+    )
+    traj_qa = historical_penetration_qa(historic)
     log("Adoption: solve alpha_S and K_i,S")
     calibrated, scen_qa = calibrate_scenarios(fleet, [float(s) for s in methodology["scenarios"]])
     log("  " + ", ".join(f"{r.scenario_label} α={r.alpha_S:.3f}" for r in scen_qa.itertuples()))
@@ -138,12 +149,15 @@ def run_adoption(
     paths.out_qa.mkdir(parents=True, exist_ok=True)
     hist_qa.to_parquet(paths.out_qa / "historical_parent_conservation.parquet", index=False)
     scen_qa.to_parquet(paths.out_qa / "national_scenario_conservation.parquet", index=False)
+    traj_qa.to_parquet(paths.out_qa / "historical_penetration_qa.parquet", index=False)
+    pd.DataFrame([pen_summary]).to_parquet(paths.out_qa / "historical_penetration_summary.parquet", index=False)
     fit_qa = (
         forecast.drop_duplicates(["tract_id", "scenario"])[
             ["tract_id", "scenario", "fit_status", "rmse", "saturation_gap_2050", "gamma_0", "gamma_i_S"]
         ].assign(check="logistic_fit")
     )
     fit_qa.to_parquet(paths.out_qa / "logistic_fit.parquet", index=False)
+    run_adoption_gates(features, historic, forecast, hist_qa, scen_qa)
     if fingerprint:
         mark_stage(paths, fingerprint, "adoption")
     return {
@@ -178,6 +192,7 @@ def run_geospatial(
     paths.out_geospatial.mkdir(parents=True, exist_ok=True)
     alloc.to_parquet(paths.out_geospatial / "substation_ev_allocation.parquet", index=False)
     qa.to_parquet(paths.out_qa / "tract_block_substation_conservation.parquet", index=False)
+    run_geospatial_gates(alloc, qa)
     if fingerprint:
         mark_stage(paths, fingerprint, "geospatial")
     return {"allocation": alloc, "qa": qa}
@@ -194,7 +209,11 @@ def run_charging(
     library = load_profile_library(paths)
     lib_qa = verify_library(library)
     log(f"  unique profiles: {lib_qa.get('n_profile_id')}  ok={lib_qa.get('ok')}")
-    pd.DataFrame([lib_qa]).to_parquet(paths.out_qa / "library_verification.parquet", index=False)
+    lib_qa_row = dict(lib_qa)
+    issues = lib_qa_row.get("issues") or []
+    lib_qa_row["issues"] = "; ".join(str(x) for x in issues) if isinstance(issues, (list, tuple)) else issues
+    pd.DataFrame([lib_qa_row]).to_parquet(paths.out_qa / "library_verification.parquet", index=False)
+    run_charging_gates(lib_qa)
     if not lib_qa["ok"]:
         raise RuntimeError(f"EVI basis library failed verification: {lib_qa['issues']}")
     needed_states = states or sorted(allocation["STATE"].dropna().astype(str).unique().tolist())
@@ -224,7 +243,9 @@ def run_charging(
                 g.to_parquet(paths.out_county_profiles / f"{st}.parquet", index=False)
         county_qa.to_parquet(paths.out_qa / "county_weight_sums.parquet", index=False)
     log("Charging: substation mix + write full X series for every S, year, day, interval")
-    profiles, mismatch = run_substation_profiles(allocation, county_profiles, paths, force=force)
+    profiles, mismatch = run_substation_profiles(
+        allocation, county_profiles, paths, force=force, fingerprint=fingerprint
+    )
     log("  substation profiles written in RAM-capped chunks (completed states skipped)")
     if not mismatch.empty:
         mismatch.to_parquet(paths.out_qa / "county_substation_mismatch.parquet", index=False)
@@ -293,17 +314,6 @@ def run_metrics_and_figures(
     return {"metrics": metrics, "deferral": defer, "aggregate": agg}
 
 
-def write_reproducibility_manifest(paths: Paths, extra: dict | None = None) -> None:
-    payload = {
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "methodology": load_methodology(paths),
-        **(extra or {}),
-    }
-    paths.out_qa.mkdir(parents=True, exist_ok=True)
-    with open(paths.out_qa / "reproducibility_manifest.json", "w") as f:
-        json.dump(payload, f, indent=2, default=str)
-
-
 def run_pipeline(
     states: list[str] | None = None,
     figures: bool = True,
@@ -349,14 +359,39 @@ def run_pipeline(
     )
     id_qa = _explicit_id_qa(adoption["features"], geo["allocation"])
     id_qa.to_parquet(paths.out_qa / "explicit_ids.parquet", index=False)
+    alloc = geo["allocation"]
+    coverage = {
+        "n_states": int(adoption["features"]["state_id"].nunique()) if not adoption["features"].empty else 0,
+        "modeled_states": sorted(adoption["features"]["state_name"].dropna().astype(str).unique().tolist())
+        if not adoption["features"].empty
+        else [],
+        "n_tracts": int(len(adoption["features"])),
+        "n_counties": int(adoption["features"]["county_id"].nunique()) if not adoption["features"].empty else 0,
+        "n_substations": int(alloc["Voronoi_ID"].nunique()) if not alloc.empty else 0,
+        "n_voronoi_polygons": int(alloc["Voronoi_ID"].nunique()) if not alloc.empty else 0,
+        "n_utilities": int(alloc["SERVICE"].nunique()) if not alloc.empty and "SERVICE" in alloc.columns else 0,
+    }
+    mapping_n = 0
+    if paths.mappings_dir.exists():
+        mapping = load_mappings(paths, states=states)
+        mapping_n = int(mapping["GEOID"].nunique()) if not mapping.empty and "GEOID" in mapping.columns else 0
+    coverage["n_census_blocks"] = mapping_n
     write_reproducibility_manifest(
         paths,
         extra={
-            "states": states,
+            "states": states if states else coverage["modeled_states"],
             "forecast_years": forecast_years or adoption["methodology"]["forecast_years"],
-            "n_tracts": int(len(adoption["features"])),
-            "n_substations": int(geo["allocation"]["Voronoi_ID"].nunique()) if not geo["allocation"].empty else 0,
+            "n_tracts": coverage["n_tracts"],
+            "n_substations": coverage["n_substations"],
+            "fingerprint": fp,
+            "run_id": fp,
+            "geographic_coverage": coverage,
         },
     )
+    from evload.package_outputs import package_output_zips
+
+    # Full pipeline completion packages shareable archives of tabular outputs + PNGs.
+    zips = package_output_zips(paths)
     log(f"Done. Outputs in {paths.data_outputs}")
-    return {**adoption, **geo, **charging, **mets}
+    log(f"  archives: {zips['data'].name}, {zips['images'].name}")
+    return {**adoption, **geo, **charging, **mets, "zips": zips}

@@ -1,0 +1,74 @@
+{
+  "finding_1": "Archetype counts describe how common temporal pricing forms are across all 215 utilities.",
+  "finding_2": "Heatmaps include only utilities whose plotted profile has a within-day price signal (\u2265 $0.01/kWh spread).",
+  "n_study_utilities": 215,
+  "archetype_counts": {
+    "flat": 84,
+    "whole_home_tou": 81,
+    "ev_specific_tou": 22,
+    "demand_dynamic_cpp": 13,
+    "managed_charging_no_ev_tariff": 1,
+    "unresolved": 14
+  },
+  "n_with_hourly_price_signal": 107,
+  "n_temporal_archetype_with_signal": 106,
+  "n_peak_hour_in_system_window_12_20": 75,
+  "n_usurdb_overlap_full_among_signal": 33,
+  "n_usurdb_overlap_partial_among_signal": 61,
+  "n_usurdb_high_price_contained_in_12_20_among_signal": 38,
+  "profile_source_counts_among_signal": {
+    "usurdb_hourly_price": 82,
+    "primary_source_window": 10,
+    "usurdb_rate_matching_research_window": 9,
+    "verified_research_window": 4,
+    "research_window": 1,
+    "curated_representative_plan": 1
+  },
+  "archetype_counts_among_signal": {
+    "whole_home_tou": 73,
+    "ev_specific_tou": 22,
+    "demand_dynamic_cpp": 11,
+    "unresolved": 1
+  },
+  "qa": {
+    "evidence_basis_counts": {
+      "primary_source_research": 73,
+      "database_absence_only": 64,
+      "database_record_present": 53,
+      "primary_source_fact_check": 11,
+      "unresolved": 7,
+      "database_absence_corroborated": 6,
+      "screening_only": 1
+    },
+    "n_source_conflicts_resolved_by_ranking": 20,
+    "n_yes_needing_confirmation": 25,
+    "n_spot_checked_against_primary_source": 17,
+    "n_study_state_corrected": 6,
+    "n_profile_window_mismatch": 1,
+    "profile_window_mismatch_utilities": [
+      "SOUTHWESTERN ELECTRIC POWER CO"
+    ],
+    "n_entity_caveats": 13,
+    "n_non_retail": 1
+  },
+  "normalization": "Row-normalized summer weekday energy price (USURDB) or 0/0.5/1 research window when verified and disagreeing with USURDB",
+  "hourly_signal_rule": "max(relative_h) - min(relative_h) >= 0.01 on the consolidated plotted profile",
+  "system_peak_window": "12:00-20:00 outlined on heatmaps",
+  "figures": [
+    "tariff_archetype_distribution",
+    "tariff_temporal_vs_flat_summary",
+    "tariff_hourly_price_signal_heatmap",
+    "tariff_temporal_hourly_signal_heatmap",
+    "tariff_mean_relative_price_by_hour",
+    "tariff_mean_relative_price_temporal_only",
+    "tariff_peak_hour_histogram",
+    "tariff_system_peak_overlap_bars",
+    "tariff_peak_alignment_by_archetype",
+    "tariff_hourly_signal_archetype_bars"
+  ],
+  "deprecated_figures": [
+    "tariff_relative_price_heatmap_all_utilities (forced all matched utilities into normalization)",
+    "tariff_relative_price_heatmap_tou_utilities (TOU label without requiring hourly signal)"
+  ],
+  "archetype_summary_file": "tariff_archetype_summary.json"
+}

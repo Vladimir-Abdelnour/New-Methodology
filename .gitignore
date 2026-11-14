@@ -3,7 +3,10 @@
 Thumbs.db
 .vscode/
 .idea/
-.cursor/
+# Ignore Cursor local state; keep project rules versioned
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
 
 # Leftover local venvs from removed module folders (not part of the rebuild)
 /Adoption Model/
@@ -101,7 +104,28 @@ data/inputs/charging/**
 !data/outputs/figures/
 !data/outputs/figures/**
 !data/outputs/figures/**/*.png
-!data/outputs/figures/**/*.pdf
 !data/outputs/figures/**/*.parquet
 !data/outputs/figures/**/*.md
 data/outputs/figures/_cache/
+
+# Optional exploratory figure dumps under analysis/ (publication set is above)
+analysis/figures/
+analysis/figures/**
+analysis/archive/
+
+# Ad-hoc export bundles (regenerate from scripts/editor_bundle)
+/*.zip
+analysis/*.zip
+
+# Isolated manuscript-split worktrees (never commit their contents)
+.worktrees/
+
+# External peak-hour extracts and bulk energy tables (regenerate locally; over the host file limit)
+analysis/peak_hours/out_ferc714__hourly_planning_area_demand.parquet
+analysis/peak_hours/out_eia930__hourly_operations.parquet
+analysis/tables/substation_energy_metrics.parquet
+analysis/tables/peak_window_by_x_S100.parquet
+
+# Local exploratory tariff notes. Canonical code is src/evload/extensions/.
+/GROK analysis/
+/chatgpt analysis/

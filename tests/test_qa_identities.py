@@ -60,7 +60,7 @@ def test_01_eapi_in_unit_interval():
     )
     edu = pd.DataFrame({"county_id": ["50001"], "r_edu_raw": [0.4]})
     inc = pd.DataFrame({"state_id": ["50"], "state_name": ["Vermont"], "r_state": [0.5]})
-    methodology = {"eapi": {"w_inc": 0.25, "w_edu": 0.25, "w_state": 0.50}}
+    methodology = {"eapi": {"w_inc": 0.50, "w_edu": 0.25, "w_state": 0.25}}
     out = compute_eapi(universe, idx, edu, inc, methodology)
     assert set(["r_inc", "r_edu", "r_state", "R_i"]).issubset(out.columns)
     assert out["R_i"].between(0.0, 1.0).all()
@@ -220,6 +220,24 @@ def test_09_10_tract_block_and_substation_conservation():
     assert abs(s20.groupby("Voronoi_ID")["EV_sub"].first().sum() - 10.0) < 1e-9
 
 
+def test_duplicate_geoid_uses_prebuilt_voronoi_tiebreak():
+    """docs-pre-rebuild: fix SERVICE to Voronoi prefix, then keep first sorted Voronoi_ID."""
+    from evload.geospatial.allocate import resolve_block_assignments
+
+    mapping = pd.DataFrame(
+        {
+            "GEOID": ["500019601001001", "500019601001001"],
+            "Voronoi_ID": ["20-B", "10-A"],
+            "STATE": ["VT", "VT"],
+            "SERVICE": ["99", "99"],
+        }
+    )
+    blocks = resolve_block_assignments(mapping)
+    assert len(blocks) == 1
+    assert blocks.iloc[0]["Voronoi_ID"] == "10-A"
+    assert blocks.iloc[0]["SERVICE"] == "10"
+
+
 def test_11_12_13_14_x_series_and_load_identity():
     county_profiles = []
     t = np.arange(96)
@@ -306,12 +324,18 @@ def test_16_explicit_ids():
     assert len(standardize_tract_id("960100")) == 11
 
 
-def test_17_reproducibility_manifest(paths):
-    write_reproducibility_manifest(paths, extra={"states": ["VT"], "n_tracts": 2})
-    man = paths.out_qa / "reproducibility_manifest.json"
-    assert man.exists()
-    payload = json.loads(man.read_text())
+def test_17_reproducibility_manifest(paths, tmp_path):
+    dest = tmp_path / "reproducibility_manifest.json"
+    write_reproducibility_manifest(paths, extra={"states": ["VT"], "n_tracts": 2}, dest=dest)
+    assert dest.exists()
+    payload = json.loads(dest.read_text())
     assert "methodology" in payload
     assert payload["states"] == ["VT"]
     assert "timestamp_utc" in payload
     assert payload["methodology"]["logistic"]["y_half"] == 2037.5
+    w = payload["eapi_weights_resolved"]
+    assert abs(w["w_inc"] - 0.50) < 1e-12
+    assert abs(w["w_edu"] - 0.25) < 1e-12
+    assert abs(w["w_state"] - 0.25) < 1e-12
+    assert "git" in payload
+    assert "geographic_coverage" in payload or payload["n_tracts"] == 2

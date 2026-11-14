@@ -1,0 +1,11 @@
+{
+  "latest_run_n_tracts": 85395,
+  "latest_run_n_substations_manifest": 37130,
+  "latest_run_metric_keys_2050_S100": 37906,
+  "latest_run_unique_voronoi": 37130,
+  "run_id": "cb12da43f54b98e3",
+  "timestamp_utc": "2026-08-21T21:23:48.857448+00:00",
+  "metrics_rows": 5685900,
+  "deferral_rows": 1137180,
+  "flag": "Latest run: n_tracts=85395, n_substations(manifest)=37130. Metric table 2050 S100 Regular has 37906 Voronoi_ID+STATE keys (37130 unique Voronoi IDs)."
+}

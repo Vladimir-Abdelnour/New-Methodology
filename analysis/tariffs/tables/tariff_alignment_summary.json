@@ -1,0 +1,60 @@
+{
+  "definition": "A_u = mean(p in [start, end)) - mean(p outside), p = within-utility relative price in [0, 1]",
+  "peak_window": "12:00\u201320:00",
+  "strong_alignment_threshold": 0.25,
+  "n_utilities": 215,
+  "n_with_profile": 202,
+  "n_with_hourly_signal": 101,
+  "alignment_class_counts": {
+    "no_within_day_signal": 101,
+    "strongly_positive": 93,
+    "no_hourly_profile": 13,
+    "positive": 5,
+    "non_positive": 3
+  },
+  "median_a_hourly_signal": 0.5625,
+  "share_positive_among_signal": 0.9703,
+  "share_strongly_positive_among_signal": 0.9208,
+  "n_substations_2050_s100": 37130,
+  "share_substations_positive_a": 0.6868,
+  "share_substations_strongly_positive_a": 0.6373,
+  "alignment_by_archetype_hourly_signal": [
+    {
+      "tariff_archetype": "demand_dynamic_cpp",
+      "count": 12,
+      "median": 0.5,
+      "mean": 0.5253
+    },
+    {
+      "tariff_archetype": "ev_specific_tou",
+      "count": 22,
+      "median": 0.4375,
+      "mean": 0.5246
+    },
+    {
+      "tariff_archetype": "flat",
+      "count": 1,
+      "median": 0.3935,
+      "mean": 0.3935
+    },
+    {
+      "tariff_archetype": "managed_charging_no_ev_tariff",
+      "count": 1,
+      "median": 0.4219,
+      "mean": 0.4219
+    },
+    {
+      "tariff_archetype": "unresolved",
+      "count": 1,
+      "median": 0.1875,
+      "mean": 0.1875
+    },
+    {
+      "tariff_archetype": "whole_home_tou",
+      "count": 64,
+      "median": 0.625,
+      "mean": 0.5678
+    }
+  ],
+  "x_is_not_set_by_a": "X in {0, 0.25, 0.50, 0.75, 1.00} is the share of customers on max_delay versus min_delay. A_u only indicates whether a tariff price signal points at the same hours."
+}

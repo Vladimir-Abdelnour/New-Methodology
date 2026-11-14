@@ -1,0 +1,872 @@
+{
+  "n_appendix_utilities": 215,
+  "n_modeled_utilities": 6,
+  "n_substations_modeled": 184,
+  "ownership_counts_appendix": {
+    "investor_owned": 102,
+    "cooperative": 69,
+    "municipal": 27,
+    "other": 15,
+    "unmatched": 2
+  },
+  "utilities_zero_substations": [
+    {
+      "eia_id": "10000",
+      "utility_name": "EVERGY METRO"
+    },
+    {
+      "eia_id": "10005",
+      "utility_name": "EVERGY KANSAS SOUTH, INC"
+    },
+    {
+      "eia_id": "10063",
+      "utility_name": "KAYSVILLE CITY CORPORATION"
+    },
+    {
+      "eia_id": "1015",
+      "utility_name": "AUSTIN ENERGY"
+    },
+    {
+      "eia_id": "10171",
+      "utility_name": "KENTUCKY UTILITIES CO"
+    },
+    {
+      "eia_id": "10609",
+      "utility_name": "CITY OF LAKE PARK - (MN)"
+    },
+    {
+      "eia_id": "10628",
+      "utility_name": "CITY OF LAKIN - (KS)"
+    },
+    {
+      "eia_id": "10697",
+      "utility_name": "LAKE COUNTRY POWER"
+    },
+    {
+      "eia_id": "10724",
+      "utility_name": "LASSEN MUNICIPAL UTILITY DISTRICT"
+    },
+    {
+      "eia_id": "11018",
+      "utility_name": "LINCOLN ELECTRIC SYSTEM"
+    },
+    {
+      "eia_id": "11171",
+      "utility_name": "LONG ISLAND POWER AUTHORITY"
+    },
+    {
+      "eia_id": "11208",
+      "utility_name": "LOS ANGELES DEPARTMENT OF WATER & POWER"
+    },
+    {
+      "eia_id": "11211",
+      "utility_name": "LOST RIVER ELECTRIC COOP INC"
+    },
+    {
+      "eia_id": "11241",
+      "utility_name": "ENTERGY LOUISIANA LLC"
+    },
+    {
+      "eia_id": "11249",
+      "utility_name": "LOUISVILLE GAS & ELECTRIC CO"
+    },
+    {
+      "eia_id": "11273",
+      "utility_name": "LOWER VALLEY ENERGY INC"
+    },
+    {
+      "eia_id": "11479",
+      "utility_name": "MADISON GAS & ELECTRIC CO"
+    },
+    {
+      "eia_id": "11586",
+      "utility_name": "TOWN OF MANSFIELD - (MA)"
+    },
+    {
+      "eia_id": "1167",
+      "utility_name": "BALTIMORE GAS & ELECTRIC CO"
+    },
+    {
+      "eia_id": "1179",
+      "utility_name": "VERSANT POWER"
+    },
+    {
+      "eia_id": "11824",
+      "utility_name": "MATANUSKA ELECTRIC ASSN INC"
+    },
+    {
+      "eia_id": "11843",
+      "utility_name": "MAUI ELECTRIC CO LTD"
+    },
+    {
+      "eia_id": "11910",
+      "utility_name": "MCLEOD COOPERATIVE POWER ASSN"
+    },
+    {
+      "eia_id": "12199",
+      "utility_name": "MONTANA-DAKOTA UTILITIES CO"
+    },
+    {
+      "eia_id": "12293",
+      "utility_name": "CITY OF MEMPHIS - (TN)"
+    },
+    {
+      "eia_id": "12341",
+      "utility_name": "MIDAMERICAN ENERGY CO"
+    },
+    {
+      "eia_id": "12390",
+      "utility_name": "METROPOLITAN EDISON CO"
+    },
+    {
+      "eia_id": "12470",
+      "utility_name": "MIDDLE TENNESSEE E M C"
+    },
+    {
+      "eia_id": "1251",
+      "utility_name": "BARRON ELECTRIC COOP"
+    },
+    {
+      "eia_id": "12647",
+      "utility_name": "ALLETE, INC."
+    },
+    {
+      "eia_id": "12651",
+      "utility_name": "MINNESOTA VALLEY ELECTRIC COOP"
+    },
+    {
+      "eia_id": "12685",
+      "utility_name": "ENTERGY MISSISSIPPI LLC"
+    },
+    {
+      "eia_id": "12686",
+      "utility_name": "MISSISSIPPI POWER CO"
+    },
+    {
+      "eia_id": "12698",
+      "utility_name": "EVERGY MISSOURI WEST"
+    },
+    {
+      "eia_id": "12825",
+      "utility_name": "NORTHWESTERN ENERGY LLC - (MT)"
+    },
+    {
+      "eia_id": "13058",
+      "utility_name": "MOUNTAIN VIEW ELEC ASSN, INC"
+    },
+    {
+      "eia_id": "13073",
+      "utility_name": "MT WHEELER POWER, INC"
+    },
+    {
+      "eia_id": "13137",
+      "utility_name": "CITY OF MURRAY - (UT)"
+    },
+    {
+      "eia_id": "13214",
+      "utility_name": "THE NARRAGANSETT ELECTRIC CO"
+    },
+    {
+      "eia_id": "13216",
+      "utility_name": "NASHVILLE ELECTRIC SERVICE"
+    },
+    {
+      "eia_id": "13314",
+      "utility_name": "NAVAJO TRIBAL UTILITY AUTHORITY"
+    },
+    {
+      "eia_id": "13318",
+      "utility_name": "NAVOPACHE ELECTRIC COOP, INC"
+    },
+    {
+      "eia_id": "13337",
+      "utility_name": "NEBRASKA PUBLIC POWER DISTRICT"
+    },
+    {
+      "eia_id": "13407",
+      "utility_name": "NEVADA POWER CO"
+    },
+    {
+      "eia_id": "13412",
+      "utility_name": "CITY OF NEW ALBANY - (MS)"
+    },
+    {
+      "eia_id": "13511",
+      "utility_name": "NEW YORK STATE ELEC & GAS CORP"
+    },
+    {
+      "eia_id": "13640",
+      "utility_name": "NORTHERN VIRGINIA ELEC COOP"
+    },
+    {
+      "eia_id": "13676",
+      "utility_name": "NORTH ARKANSAS ELEC COOP, INC"
+    },
+    {
+      "eia_id": "13731",
+      "utility_name": "NORTH STAR ELECTRIC COOP, INC"
+    },
+    {
+      "eia_id": "13756",
+      "utility_name": "NORTHERN INDIANA PUB SERV CO"
+    },
+    {
+      "eia_id": "13809",
+      "utility_name": "NORTHWESTERN ENERGY - (SD)"
+    },
+    {
+      "eia_id": "13998",
+      "utility_name": "OHIO EDISON CO"
+    },
+    {
+      "eia_id": "14006",
+      "utility_name": "OHIO POWER CO"
+    },
+    {
+      "eia_id": "14062",
+      "utility_name": "OKLAHOMA ELECTRIC COOP INC"
+    },
+    {
+      "eia_id": "14063",
+      "utility_name": "OKLAHOMA GAS & ELECTRIC CO"
+    },
+    {
+      "eia_id": "14127",
+      "utility_name": "OMAHA PUBLIC POWER DISTRICT"
+    },
+    {
+      "eia_id": "14154",
+      "utility_name": "ORANGE & ROCKLAND UTILS INC"
+    },
+    {
+      "eia_id": "14232",
+      "utility_name": "OTTER TAIL POWER CO"
+    },
+    {
+      "eia_id": "14288",
+      "utility_name": "OZARK ELECTRIC COOP INC - (MO)"
+    },
+    {
+      "eia_id": "14324",
+      "utility_name": "PUD NO 2 OF PACIFIC COUNTY"
+    },
+    {
+      "eia_id": "14328",
+      "utility_name": "PACIFIC GAS & ELECTRIC CO."
+    },
+    {
+      "eia_id": "14354",
+      "utility_name": "PACIFICORP"
+    },
+    {
+      "eia_id": "14585",
+      "utility_name": "TOWN OF PAXTON - (MA)"
+    },
+    {
+      "eia_id": "14624",
+      "utility_name": "PUD NO 2 OF GRANT COUNTY"
+    },
+    {
+      "eia_id": "14668",
+      "utility_name": "PENINSULA LIGHT COMPANY"
+    },
+    {
+      "eia_id": "14711",
+      "utility_name": "PENNSYLVANIA ELECTRIC CO"
+    },
+    {
+      "eia_id": "14715",
+      "utility_name": "PPL ELECTRIC UTILITIES CORP"
+    },
+    {
+      "eia_id": "14940",
+      "utility_name": "PECO ENERGY CO"
+    },
+    {
+      "eia_id": "15016",
+      "utility_name": "PICKWICK ELECTRIC COOP"
+    },
+    {
+      "eia_id": "15248",
+      "utility_name": "PORTLAND GENERAL ELECTRIC CO"
+    },
+    {
+      "eia_id": "15257",
+      "utility_name": "POUDRE VALLEY REA, INC"
+    },
+    {
+      "eia_id": "15263",
+      "utility_name": "THE POTOMAC EDISON COMPANY"
+    },
+    {
+      "eia_id": "15270",
+      "utility_name": "POTOMAC ELECTRIC POWER CO"
+    },
+    {
+      "eia_id": "1529",
+      "utility_name": "BELTRAMI ELECTRIC COOP, INC"
+    },
+    {
+      "eia_id": "15293",
+      "utility_name": "POWELL VALLEY ELECTRIC COOP"
+    },
+    {
+      "eia_id": "15466",
+      "utility_name": "PUBLIC SERVICE CO OF COLORADO"
+    },
+    {
+      "eia_id": "15470",
+      "utility_name": "DUKE ENERGY INDIANA, LLC"
+    },
+    {
+      "eia_id": "15473",
+      "utility_name": "PUBLIC SERVICE CO OF NM"
+    },
+    {
+      "eia_id": "15474",
+      "utility_name": "PUBLIC SERVICE CO OF OKLAHOMA"
+    },
+    {
+      "eia_id": "15477",
+      "utility_name": "PUBLIC SERVICE ELEC & GAS CO"
+    },
+    {
+      "eia_id": "15500",
+      "utility_name": "PUGET SOUND ENERGY INC"
+    },
+    {
+      "eia_id": "16183",
+      "utility_name": "ROCHESTER GAS & ELECTRIC CORP"
+    },
+    {
+      "eia_id": "16572",
+      "utility_name": "SALT RIVER PROJECT"
+    },
+    {
+      "eia_id": "16606",
+      "utility_name": "SANTEE ELECTRIC COOP, INC"
+    },
+    {
+      "eia_id": "16609",
+      "utility_name": "SAN DIEGO GAS & ELECTRIC CO"
+    },
+    {
+      "eia_id": "1671",
+      "utility_name": "BIG FLAT ELECTRIC COOP INC"
+    },
+    {
+      "eia_id": "16751",
+      "utility_name": "THREE RIVERS ELECTRIC COOP"
+    },
+    {
+      "eia_id": "16868",
+      "utility_name": "CITY OF SEATTLE - (WA)"
+    },
+    {
+      "eia_id": "17166",
+      "utility_name": "SIERRA PACIFIC POWER CO"
+    },
+    {
+      "eia_id": "17267",
+      "utility_name": "SIOUX VALLEY SW ELEC COOP"
+    },
+    {
+      "eia_id": "1738",
+      "utility_name": "BONNEVILLE POWER ADMINISTRATION"
+    },
+    {
+      "eia_id": "17534",
+      "utility_name": "SOUTH ALABAMA ELEC COOP, INC"
+    },
+    {
+      "eia_id": "17539",
+      "utility_name": "DOMINION ENERGY SOUTH CAROLINA, INC"
+    },
+    {
+      "eia_id": "17609",
+      "utility_name": "SOUTHERN CALIFORNIA EDISON CO"
+    },
+    {
+      "eia_id": "17637",
+      "utility_name": "SOUTHERN MARYLAND ELEC COOP INC"
+    },
+    {
+      "eia_id": "17671",
+      "utility_name": "SOUTHWEST ARKANSAS E C C"
+    },
+    {
+      "eia_id": "1769",
+      "utility_name": "BLACK HILLS ELECTRIC COOP, INC"
+    },
+    {
+      "eia_id": "17697",
+      "utility_name": "SOUTHWESTERN ELECTRIC COOP INC - (IL)"
+    },
+    {
+      "eia_id": "17698",
+      "utility_name": "SOUTHWESTERN ELECTRIC POWER CO"
+    },
+    {
+      "eia_id": "17718",
+      "utility_name": "SOUTHWESTERN PUBLIC SERVICE CO"
+    },
+    {
+      "eia_id": "17874",
+      "utility_name": "CITY OF ST GEORGE"
+    },
+    {
+      "eia_id": "18085",
+      "utility_name": "SOUTH CENTRAL POWER COMPANY"
+    },
+    {
+      "eia_id": "18206",
+      "utility_name": "STRAWBERRY ELECTRIC SERV DIST"
+    },
+    {
+      "eia_id": "18454",
+      "utility_name": "TAMPA ELECTRIC CO"
+    },
+    {
+      "eia_id": "18643",
+      "utility_name": "TENNESSEE VALLEY ELECTRIC COOP"
+    },
+    {
+      "eia_id": "18805",
+      "utility_name": "TOWN OF THATCHER- (AZ)"
+    },
+    {
+      "eia_id": "1892",
+      "utility_name": "BLUEBONNET ELECTRIC COOP, INC"
+    },
+    {
+      "eia_id": "18997",
+      "utility_name": "THE TOLEDO EDISON CO"
+    },
+    {
+      "eia_id": "19108",
+      "utility_name": "TIDELAND ELECTRIC MEMBER CORP"
+    },
+    {
+      "eia_id": "19131",
+      "utility_name": "TRINITY PUBLIC UTILITIES DIST"
+    },
+    {
+      "eia_id": "19156",
+      "utility_name": "POWDER RIVER ENERGY CORP"
+    },
+    {
+      "eia_id": "19158",
+      "utility_name": "TRI-COUNTY ELECTRIC COOP ASSN (MO)"
+    },
+    {
+      "eia_id": "19390",
+      "utility_name": "UGI UTILITIES, INC"
+    },
+    {
+      "eia_id": "19436",
+      "utility_name": "UNION ELECTRIC CO - (MO)"
+    },
+    {
+      "eia_id": "19497",
+      "utility_name": "UNITED ILLUMINATING CO"
+    },
+    {
+      "eia_id": "19499",
+      "utility_name": "UNITED POWER, INC"
+    },
+    {
+      "eia_id": "195",
+      "utility_name": "ALABAMA POWER CO"
+    },
+    {
+      "eia_id": "19545",
+      "utility_name": "BLACK HILLS POWER, INC. D/B/A"
+    },
+    {
+      "eia_id": "19547",
+      "utility_name": "HAWAIIAN ELECTRIC CO INC"
+    },
+    {
+      "eia_id": "19579",
+      "utility_name": "UPSHUR RURAL ELEC COOP CORP"
+    },
+    {
+      "eia_id": "19840",
+      "utility_name": "VALLEY ELECTRIC ASSN, INC"
+    },
+    {
+      "eia_id": "19876",
+      "utility_name": "VIRGINIA ELECTRIC & POWER CO"
+    },
+    {
+      "eia_id": "19898",
+      "utility_name": "VOLUNTEER ELECTRIC COOP"
+    },
+    {
+      "eia_id": "2010",
+      "utility_name": "CITY OF BOUNTIFUL"
+    },
+    {
+      "eia_id": "20130",
+      "utility_name": "WARREN RURAL ELEC COOP CORP"
+    },
+    {
+      "eia_id": "20169",
+      "utility_name": "AVISTA CORP"
+    },
+    {
+      "eia_id": "20228",
+      "utility_name": "WEAKLEY COUNTY MUN ELEC SYS"
+    },
+    {
+      "eia_id": "20332",
+      "utility_name": "WELLS RURAL ELECTRIC CO"
+    },
+    {
+      "eia_id": "20387",
+      "utility_name": "WEST PENN POWER COMPANY"
+    },
+    {
+      "eia_id": "20404",
+      "utility_name": "AEP TEXAS NORTH COMPANY"
+    },
+    {
+      "eia_id": "20455",
+      "utility_name": "WESTERN MASSACHUSETTS ELECTRIC COMPANY"
+    },
+    {
+      "eia_id": "20476",
+      "utility_name": "WESTERN COOP ELECTRIC ASSN INC"
+    },
+    {
+      "eia_id": "20574",
+      "utility_name": "WHITE RIVER VALLEY EL COOP INC"
+    },
+    {
+      "eia_id": "20847",
+      "utility_name": "WISCONSIN ELECTRIC POWER CO"
+    },
+    {
+      "eia_id": "20856",
+      "utility_name": "WISCONSIN POWER & LIGHT CO"
+    },
+    {
+      "eia_id": "21075",
+      "utility_name": "Y-W ELECTRIC ASSN INC"
+    },
+    {
+      "eia_id": "21533",
+      "utility_name": "CITY OF MINNEAPOLIS - (KS)"
+    },
+    {
+      "eia_id": "22053",
+      "utility_name": "KENTUCKY POWER CO"
+    },
+    {
+      "eia_id": "24211",
+      "utility_name": "TUCSON ELECTRIC POWER CO"
+    },
+    {
+      "eia_id": "24590",
+      "utility_name": "UNITIL ENERGY SYSTEMS"
+    },
+    {
+      "eia_id": "26939",
+      "utility_name": "RED RIVER VALLEY COOP PWR ASSN"
+    },
+    {
+      "eia_id": "27238",
+      "utility_name": "SOUTHWEST ELECTRIC COOP, INC"
+    },
+    {
+      "eia_id": "3046",
+      "utility_name": "DUKE ENERGY PROGRESS - (NC)"
+    },
+    {
+      "eia_id": "3249",
+      "utility_name": "CENTRAL HUDSON GAS & ELEC CORP"
+    },
+    {
+      "eia_id": "3265",
+      "utility_name": "CLECO POWER LLC"
+    },
+    {
+      "eia_id": "3266",
+      "utility_name": "CENTRAL MAINE POWER CO"
+    },
+    {
+      "eia_id": "3273",
+      "utility_name": "CENTRAL NEW MEXICO EL COOP, INC"
+    },
+    {
+      "eia_id": "3278",
+      "utility_name": "AEP TEXAS CENTRAL COMPANY"
+    },
+    {
+      "eia_id": "3522",
+      "utility_name": "CHUGACH ELECTRIC ASSN INC"
+    },
+    {
+      "eia_id": "3542",
+      "utility_name": "DUKE ENERGY OHIO INC"
+    },
+    {
+      "eia_id": "40228",
+      "utility_name": "RAPPAHANNOCK ELECTRIC COOP"
+    },
+    {
+      "eia_id": "40230",
+      "utility_name": "DESERET GENERATION & TRAN COOP"
+    },
+    {
+      "eia_id": "4110",
+      "utility_name": "COMMONWEALTH EDISON CO"
+    },
+    {
+      "eia_id": "4117",
+      "utility_name": "COMMUNITY ELECTRIC COOP"
+    },
+    {
+      "eia_id": "4176",
+      "utility_name": "CONNECTICUT LIGHT & POWER CO"
+    },
+    {
+      "eia_id": "4226",
+      "utility_name": "CONSOLIDATED EDISON CO-NY INC"
+    },
+    {
+      "eia_id": "4254",
+      "utility_name": "CONSUMERS ENERGY CO"
+    },
+    {
+      "eia_id": "4362",
+      "utility_name": "CORN BELT ENERGY CORPORATION"
+    },
+    {
+      "eia_id": "44372",
+      "utility_name": "ONCOR ELECTRIC DELIVERY COMPANY LLC"
+    },
+    {
+      "eia_id": "4671",
+      "utility_name": "CUSTER PUBLIC POWER DISTRICT"
+    },
+    {
+      "eia_id": "4922",
+      "utility_name": "DAYTON POWER & LIGHT CO"
+    },
+    {
+      "eia_id": "49848",
+      "utility_name": "MASSACHUSETTS BAY TRANS AUTHORITY"
+    },
+    {
+      "eia_id": "5027",
+      "utility_name": "DELMARVA POWER"
+    },
+    {
+      "eia_id": "5070",
+      "utility_name": "DELAWARE ELECTRIC COOPERATIVE"
+    },
+    {
+      "eia_id": "5086",
+      "utility_name": "DELTA MONTROSE ELECTRIC ASSN"
+    },
+    {
+      "eia_id": "5109",
+      "utility_name": "DTE ELECTRIC COMPANY"
+    },
+    {
+      "eia_id": "5326",
+      "utility_name": "PUD NO 1 OF DOUGLAS COUNTY"
+    },
+    {
+      "eia_id": "5399",
+      "utility_name": "DUCK RIVER ELEC MEMBER CORP"
+    },
+    {
+      "eia_id": "5416",
+      "utility_name": "DUKE ENERGY CAROLINAS, LLC"
+    },
+    {
+      "eia_id": "5487",
+      "utility_name": "DUQUESNE LIGHT CO"
+    },
+    {
+      "eia_id": "54913",
+      "utility_name": "NSTAR ELECTRIC COMPANY"
+    },
+    {
+      "eia_id": "5580",
+      "utility_name": "EAST KENTUCKY POWER COOP, INC"
+    },
+    {
+      "eia_id": "55937",
+      "utility_name": "ENTERGY TEXAS INC."
+    },
+    {
+      "eia_id": "5609",
+      "utility_name": "EASTERN MAINE ELECTRIC COOP"
+    },
+    {
+      "eia_id": "56146",
+      "utility_name": "BLACK HILLS COLORADO ELECTRIC, LLC"
+    },
+    {
+      "eia_id": "56697",
+      "utility_name": "AMEREN ILLINOIS COMPANY"
+    },
+    {
+      "eia_id": "5701",
+      "utility_name": "EL PASO ELECTRIC CO"
+    },
+    {
+      "eia_id": "5905",
+      "utility_name": "EXCELSIOR ELECTRIC MEMBER CORP"
+    },
+    {
+      "eia_id": "6022",
+      "utility_name": "CITY OF EUGENE - (OR)"
+    },
+    {
+      "eia_id": "6395",
+      "utility_name": "FLATHEAD ELECTRIC COOP INC"
+    },
+    {
+      "eia_id": "6452",
+      "utility_name": "FLORIDA POWER & LIGHT CO"
+    },
+    {
+      "eia_id": "6455",
+      "utility_name": "DUKE ENERGY FLORIDA, LLC"
+    },
+    {
+      "eia_id": "6641",
+      "utility_name": "4-COUNTY ELECTRIC POWER ASSN"
+    },
+    {
+      "eia_id": "7140",
+      "utility_name": "GEORGIA POWER CO"
+    },
+    {
+      "eia_id": "727",
+      "utility_name": "APPALACHIAN ELECTRIC COOP"
+    },
+    {
+      "eia_id": "733",
+      "utility_name": "APPALACHIAN POWER CO"
+    },
+    {
+      "eia_id": "7353",
+      "utility_name": "GOLDEN VALLEY ELEC ASSN INC"
+    },
+    {
+      "eia_id": "7548",
+      "utility_name": "PUD NO 1 OF GRAYS HARBOR COUNTY"
+    },
+    {
+      "eia_id": "7801",
+      "utility_name": "GULF POWER CO"
+    },
+    {
+      "eia_id": "803",
+      "utility_name": "ARIZONA PUBLIC SERVICE CO"
+    },
+    {
+      "eia_id": "814",
+      "utility_name": "ENTERGY ARKANSAS LLC"
+    },
+    {
+      "eia_id": "817",
+      "utility_name": "ARKANSAS VALLEY ELEC COOP CORP"
+    },
+    {
+      "eia_id": "828",
+      "utility_name": "CITY OF ARLINGTON - (MN)"
+    },
+    {
+      "eia_id": "84",
+      "utility_name": "A & N ELECTRIC COOP"
+    },
+    {
+      "eia_id": "8896",
+      "utility_name": "CITY OF HOUSTON - (MO)"
+    },
+    {
+      "eia_id": "8901",
+      "utility_name": "CENTERPOINT ENERGY"
+    },
+    {
+      "eia_id": "9191",
+      "utility_name": "IDAHO POWER CO"
+    },
+    {
+      "eia_id": "9216",
+      "utility_name": "IMPERIAL IRRIGATION DISTRICT"
+    },
+    {
+      "eia_id": "9273",
+      "utility_name": "INDIANAPOLIS POWER & LIGHT CO"
+    },
+    {
+      "eia_id": "9324",
+      "utility_name": "INDIANA MICHIGAN POWER CO"
+    },
+    {
+      "eia_id": "9336",
+      "utility_name": "INTERMOUNTAIN RURAL ELEC ASSN"
+    },
+    {
+      "eia_id": "9417",
+      "utility_name": "INTERSTATE POWER AND LIGHT CO"
+    },
+    {
+      "eia_id": "9616",
+      "utility_name": "BEACHES ENERGY SERVICES"
+    },
+    {
+      "eia_id": "963",
+      "utility_name": "ATLANTIC CITY ELECTRIC CO"
+    },
+    {
+      "eia_id": "9699",
+      "utility_name": "JEMEZ MOUNTAINS ELEC COOP, INC"
+    },
+    {
+      "eia_id": "9726",
+      "utility_name": "JERSEY CENTRAL POWER & LT CO"
+    },
+    {
+      "eia_id": "16604",
+      "utility_name": "CITY OF SAN ANTONIO - (TX)"
+    },
+    {
+      "eia_id": "17899",
+      "utility_name": "CITY OF ST PAUL - (NE)"
+    },
+    {
+      "eia_id": "15698",
+      "utility_name": "RATON PUBLIC SERVICE COMPANY"
+    }
+  ],
+  "name_mismatches": [
+    {
+      "eia_id": "9273",
+      "utility_name": "INDIANAPOLIS POWER & LIGHT CO",
+      "eia_utility_name": "AES Indiana"
+    },
+    {
+      "eia_id": "9336",
+      "utility_name": "INTERMOUNTAIN RURAL ELEC ASSN",
+      "eia_utility_name": "CORE Electric Cooperative"
+    }
+  ],
+  "managed_response_similarity_2050_s100": {
+    "max_median_spread_pp": 0.7717160963301932,
+    "per_x_spread_pp": {
+      "0.25": 0.13152298843385068,
+      "0.5": 0.18964739308169598,
+      "0.75": 0.5728707757107472,
+      "1.0": 0.7717160963301932
+    }
+  },
+  "figure_c_generated": false
+}

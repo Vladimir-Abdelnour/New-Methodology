@@ -1,9 +1,9 @@
 # Reviewed-methodology parameters. Do not scatter these in Python.
 
 eapi:
-  w_inc: 0.25
+  w_inc: 0.50
   w_edu: 0.25
-  w_state: 0.50
+  w_state: 0.25
   income_weights:
     below_50k: 0.00
     from_50_to_75k: 0.00
@@ -37,6 +37,13 @@ energy:
   n_weekend: 104
   delta_t_h: 0.25
   mismatch_rel_tol: 0.001
+
+# Summer system peak-demand hours (local time). End hour is exclusive, so
+# 12–20 is 12:00 p.m. through 8:00 p.m. Used for peak-period deferral, not
+# for the unconstrained annual EV peak ΔP.
+peak_window:
+  start_hour: 12
+  end_hour: 20
 
 conservation_rel_tol: 1.0e-6
 

@@ -10,9 +10,10 @@ What this repo copies versus what it recomputes. Copied assets are used as-is; E
 | Processed charging tables (`county_dvmt.csv`, `county_temp.csv`, `state_pev_*.csv`, `national_class_dist.csv`) | EVI-Pro Lite `InputData/processed/` | `data/inputs/charging/` |
 | EVI-Pro fixed assumptions | EVI-Pro Lite `assumptions.yaml` | `config/assumptions.yaml` |
 | Adoption inputs (ACS income/education, AFDC fleet, ZIP/county EV counts, incentive scores, ZIP–tract join) | former `Adoption Model/inputs/` | `data/inputs/adoption/` |
-| Block → Voronoi mappings, HIFLD, Voronoi polygons | former `Geospatial Assignment/` / `Merging/` | `data/inputs/geography/` |
+| Block → Voronoi mappings, HIFLD, Voronoi polygons | former `Geospatial Assignment/` / `Merging/` (`docs-pre-rebuild`) | `data/inputs/geography/` |
+| Frozen substation universe | Mapping resolver + LV cleaning (`MAX_VOLT ≤ 230` kV, co-located SUBSTATION twin collapse; `scripts/build_prebuilt_substations.py`) | `data/inputs/geography/prebuilt_substations.parquet` |
 
-The basis library is **336/336 complete**. Do not call the EVI-Pro Lite API unless a required `(DVMT, temp, type, class, strategy)` tuple is absent.
+The basis library is **336/336 complete**. Unmanaged = `min_delay`, managed = `max_delay`. Stored weekday `kw_per_ev` series for PHEV20 vs PHEV50 and BEV100 vs BEV250 are numerically identical (distinct `profile_id` metadata; checkpoint files are not byte-identical). Class, strategy, DVMT, temperature, and weekday/weekend differ. Do not call the EVI-Pro Lite API unless a required `(DVMT, temp, type, class, strategy)` tuple is absent.
 
 ## Recomputed every run
 
@@ -20,7 +21,7 @@ The basis library is **336/336 complete**. Do not call the EVI-Pro Lite API unle
 - Tract vehicle stock $V_{i,y}$ from AFDC state totals × $R_i$ shares
 - Historical tract EV downscaling
 - $\alpha_S$, $K_{i,S}$, logistic $\gamma_{i,S}$, forecast EV counts
-- Block and substation EV allocation (mappings reused; `ev_count` / `delta_evs` from the old run are **not** reused)
+- Block and substation EV allocation (prebuilt mappings and the frozen `(SERVICE, Voronoi_ID)` list; `ev_count` / `delta_evs` from the old run are **not** reused)
 - County and substation U/M profiles and the **full stored $X$ series** for every forecast year
 - Metrics, deferral, aggregates, QA, figures
 

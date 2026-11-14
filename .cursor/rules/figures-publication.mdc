@@ -1,0 +1,33 @@
+---
+description: Publication figure conventions for make_figures and figure modules
+globs: src/evload/figures/**/*.py,scripts/make_figures.py,data/outputs/figures/**,analysis/figures/**,docs/figures.md
+alwaysApply: false
+---
+
+# Publication figures
+
+## Outputs
+
+- Write PNG (300 dpi) under `data/outputs/figures/images/`; PDF under `pdf/`; SVG under `svg/`
+- Write plotted-value parquets under `data/outputs/figures/data/` (not polygon geometries)
+- Register/update the figure in `data/outputs/figures/README.md` and `docs/figures.md` when adding or renumbering
+
+## Style and geo
+
+- Use `evload.figures.style` / `publication.py` — shared sizes, fonts, sequential colormaps (no rainbow/jet)
+- Geographic resolution = native unit of the result (tract, county, Voronoi, etc.), not the finest available polygon
+- Census cartographic boundaries: **2021** 1:500,000 (CT GEOIDs must match ACS; 2022+ planning regions break joins)
+- Boundary download/cache: `data/inputs/geography/boundaries/`; simplified caches in `data/outputs/figures/_cache/` (gitignored)
+
+## Data provenance
+
+- Plot from rebuilt methodology outputs in `data/outputs/`, not copied paper numbers
+- Label scenarios clearly: `S` (adoption) vs `X` (smart participation); keep palettes distinct (see style comments)
+- Prefer `--only` when iterating on a few figures
+
+## Analysis copies
+
+- `analysis/figures/` is for exploratory/revision plots (gitignored); do not silently change core `src/evload/figures` math or methodology params from analysis-only scripts
+- Extension and section plots: `analysis/tariffs/figures/`, `analysis/utility_type/figures/` — same exploratory rules; publication set remains under `data/outputs/figures/`
+
+See also: `artifact-hygiene-layout.mdc`, `artifact-hygiene-analysis.mdc`.

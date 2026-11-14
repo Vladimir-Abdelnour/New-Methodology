@@ -1,0 +1,69 @@
+{
+  "metric": "usd_per_summer_weekday",
+  "year": 2050,
+  "scenario": 1.0,
+  "validation": {
+    "ok": true,
+    "issues": [],
+    "n_utilities_study": 215,
+    "n_priced": 185,
+    "n_time_varying": 95,
+    "median_delta_c_time_varying": -0.1677,
+    "n_against_max_delay": 3,
+    "against_max_delay_weekday_usd": -71898.59,
+    "n_substations": 37130,
+    "weighted_mean_varies_across_S": true,
+    "priced_ev_share_2050_s100": 0.9508,
+    "ev_weighted_mean_savings_per_ev_2050_s100": 0.304465,
+    "modeled_weekday_million_usd_2050_s100_chi1": 84.861,
+    "naive_median_times_national_million_usd": 49.161
+  },
+  "table": [
+    {
+      "managed_fraction": 0.0,
+      "modeled_million_usd_per_summer_weekday": 0.0,
+      "nationwide_million_usd_per_summer_weekday": 0.0,
+      "n_priced_utilities": 185,
+      "n_ev_priced_million": 278.72,
+      "n_ev_national_million": 293.15,
+      "priced_ev_share": 0.9508
+    },
+    {
+      "managed_fraction": 0.25,
+      "modeled_million_usd_per_summer_weekday": 21.22,
+      "nationwide_million_usd_per_summer_weekday": 22.31,
+      "n_priced_utilities": 185,
+      "n_ev_priced_million": 278.72,
+      "n_ev_national_million": 293.15,
+      "priced_ev_share": 0.9508
+    },
+    {
+      "managed_fraction": 0.5,
+      "modeled_million_usd_per_summer_weekday": 42.43,
+      "nationwide_million_usd_per_summer_weekday": 44.63,
+      "n_priced_utilities": 185,
+      "n_ev_priced_million": 278.72,
+      "n_ev_national_million": 293.15,
+      "priced_ev_share": 0.9508
+    },
+    {
+      "managed_fraction": 0.75,
+      "modeled_million_usd_per_summer_weekday": 63.65,
+      "nationwide_million_usd_per_summer_weekday": 66.94,
+      "n_priced_utilities": 185,
+      "n_ev_priced_million": 278.72,
+      "n_ev_national_million": 293.15,
+      "priced_ev_share": 0.9508
+    },
+    {
+      "managed_fraction": 1.0,
+      "modeled_million_usd_per_summer_weekday": 84.86,
+      "nationwide_million_usd_per_summer_weekday": 89.25,
+      "n_priced_utilities": 185,
+      "n_ev_priced_million": 278.72,
+      "n_ev_national_million": 293.15,
+      "priced_ev_share": 0.9508
+    }
+  ],
+  "paragraph": "Under the $S=1.00$ adoption scenario in 2050, an *ex post* comparison of each utility's published summer weekday energy price on its unmanaged (`min_delay`) and managed (`max_delay`) weekday profiles implies an EV-weighted mean saving of $0.304 per EV-weekday among the 185 utilities with a dollar schedule. Those utilities account for 278.7 million of 293.1 million modeled U.S. EVs (95.1%). At full managed-charging participation ($\\chi=1$), the priced fleet saves $84.9 million on a representative summer weekday; applying that priced-utility mean to the remaining 4.9% of the modeled fleet is an assumption, not a tariff for every U.S. utility, and raises the nationwide total to $89.3 million per summer weekday. Three utilities (Versant Power, Middle Tennessee EMC, and Oklahoma Electric Cooperative) make `max_delay` more expensive and reduce the $\\chi=1$ priced total by $72 thousand; flat schedules contribute near zero. Savings scale linearly with $\\chi$, so $\\chi=0.50$ delivers $42.4 million modeled per weekday and $\\chi=0$ delivers none. Winter and weekend prices are not in the delay-cost inventory, so these figures are not annual savings."
+}

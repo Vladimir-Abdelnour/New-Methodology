@@ -13,4 +13,4 @@ This is the only documentation tree for the rebuilt pipeline. Old module READMEs
 | [figures.md](figures.md) | Publication figures 1–15 |
 | [REUSE_MANIFEST.md](REUSE_MANIFEST.md) | What was copied vs recomputed |
 
-Locked decisions: no neighborhood factor; $V_i$ is the AFDC state light-duty fleet allocated by $R_i$; EAPI weights 0.25/0.25/0.50; the full EVI-Pro Lite basis library is copied in-repo; every $X$ series is written in full.
+Locked decisions: no neighborhood factor; $V_i$ is the AFDC state light-duty fleet allocated by $R_i$; EAPI weights 0.50/0.25/0.25; the full EVI-Pro Lite basis library is copied in-repo; every $X$ series is written in full.

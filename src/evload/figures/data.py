@@ -157,7 +157,10 @@ def tract_population(paths: Paths) -> pd.DataFrame:
 
 
 def national_adoption_rate(forecast_df: pd.DataFrame) -> pd.DataFrame:
-    g = forecast_df.groupby(["scenario", "scenario_label", "year"], as_index=False).agg(
+    keys = ["scenario", "scenario_label"]
+    if "year" in forecast_df.columns:
+        keys.append("year")
+    g = forecast_df.groupby(keys, as_index=False).agg(
         EV_count=("EV_count", "sum"),
         V=("V_i_y", "sum"),
     )

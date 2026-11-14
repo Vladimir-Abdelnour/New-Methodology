@@ -1,0 +1,48 @@
+---
+description: Project map, source of truth, and how to run the EV load pipeline
+alwaysApply: true
+---
+
+# EV substation loading model
+
+Census-tract EV adoption → block-to-substation assignment → 15-minute charging load for every scenario `S` and managed-charging participation `X`.
+
+## Source of truth
+
+- Reviewed methodology: `docs/` (especially `methodology.md`, `qa.md`, `glossary.md`)
+- Tunable parameters: `config/methodology.yaml` — do not hardcode these in Python
+- Implementation: `src/evload/`
+- How to run / I/O: `docs/pipeline.md`, `docs/inputs.md`, `docs/outputs.md`
+
+Old module folders (`Adoption Model/`, etc.) are leftovers; do not extend them.
+
+## Commands
+
+```bash
+.venv/bin/python scripts/run.py --states VT
+.venv/bin/python scripts/run.py          # skips finished work; --force recomputes
+.venv/bin/python scripts/make_figures.py
+.venv/bin/python scripts/make_figures.py --only 01 11 15
+```
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `src/evload/` | Pipeline package |
+| `scripts/` | Entrypoints (`run.py`, `make_figures.py`, analysis) |
+| `config/` | Methodology YAML |
+| `data/inputs/`, `data/outputs/` | Local data (mostly gitignored) |
+| `data/outputs/figures/` | Versioned publication figures |
+| `analysis/` | Post-pipeline outputs (`findings/`, `tables/`, extension data dirs); code in `src/evload/analysis/` and `src/evload/extensions/` |
+| `tests/` | Unit + optional slow one-state e2e |
+
+## Artifact hygiene
+
+- Placement, git policy, and per-type rules: `artifact-hygiene-*.mdc` (layout always applies; others match `analysis/`, `docs/`, `data/`, `scripts/`).
+
+## Agent defaults
+
+- Prefer `.venv/bin/python`; do not invent new pipeline stages without updating docs/QA
+- Do not commit secrets, large inputs under `data/inputs/{adoption,geography,charging}/`, or bulk `data/outputs/**` (figures are the exception)
+- Keep changes focused; sync docs when equations, schemas, or identities change

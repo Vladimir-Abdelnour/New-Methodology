@@ -1,31 +1,26 @@
-# Analysis (post-pipeline)
+# Analysis
 
-Derived follow-up work on pipeline outputs. Does **not** change adoption/charging math. Peak-window hours (`peak_window` in `config/methodology.yaml`) are used only for post-pipeline Eq. 29. Results-revision figures 23–31 are publication plots of those outputs.
+`data/outputs/` is the manuscript output. It is the EAP rate with a free midpoint. History and tract features are unchanged. The rate in that forecast is the EAP guess, and the midpoint is fit inside 2025–2045.
 
-## Layout
-
-| Path | Role |
+| Path | What it is |
 |---|---|
-| `findings/exploratory.md` | Category-2 exploratory findings (peak vs energy, rank stability, S/X separability) |
-| `findings/results_distributions.md` | Locked-universe CDF / violin / $X=0.50$ deferral numbers for Results |
-| `findings/peak_window_deferral.md` | Peak-period Eq. 29 (12:00–8:00 p.m., $X=0$ vs $X=1.00$) |
-| `tables/` | Manuscript-support parquets, journal-revision stats, and `coverage_flag.json` |
-| `peak_hours/` | FERC-714 / EIA-930 summer peak-hour validation cache and script |
-| `tariffs/` | Tariff extension outputs (`tables/`, `figures/`, `findings/`, `raw/`) |
-| `utility_type/` | Section 3.4 ownership outputs (`figures/`, `raw/`, writeups) |
-| `archive/` | Archived manifests and logs (local only, gitignored) |
+| `tables/` | Result tables for the manuscript forecast: calibration, national trajectories, milestones, income quintiles, dispersion |
+| `tables/sensitivity/` | Gamma refits under alternate weights. Does not edit `config/methodology.yaml` |
+| `curves/` | The comparison that is not the manuscript output |
+| `curves/free_rate/` | Rate and midpoint both free. Forecast, annual file, result tables, and figures |
+| `curves/checks/` | Both curves on the same panels, plus the edge pages |
+| `curves/trials/` | Earlier fits, including the locked-midpoint pages |
+| `curves/tract_search.parquet` | Both searches, one row per tract and scenario |
+| `findings/curve_errors.md` | Historical error of the two searches |
+| `archive/2026-11-21-fixed-midpoint-a5c3417/` | The locked-midpoint run. Do not overwrite it |
 
-Publication figures live only in `data/outputs/figures/` (`images/` + `data/`). Do not mirror them under `analysis/figures/`.
-
-Extension **code** lives in `src/evload/extensions/` (`tariffs/`, `utility_type/`). Run via `scripts/run_tariffs_*.py` and `scripts/run_utility_type_analysis.py`.
-
-## Commands
+`scripts/run.py` still fits the locked midpoint in `src/evload/adoption/logistic.py`. Running it replaces `data/outputs/`.
 
 ```bash
-.venv/bin/python scripts/run_analysis.py              # both exploratory + manuscript tables
-.venv/bin/python scripts/run_analysis.py --exploratory
-.venv/bin/python scripts/run_analysis.py --manuscript
-.venv/bin/python scripts/make_figures.py --only 23 24 25 26 27 28 29 30 31
+python scripts/run_adoption_results.py
+python scripts/plot_adoption_results.py
+python scripts/run_adoption_sensitivity.py
+python scripts/run_curve_search.py
+python scripts/draw_curve_figures.py
+python scripts/plot_curve_checks.py
 ```
-
-Modules live under `src/evload/analysis/` (`exploratory/` and `manuscript/`).

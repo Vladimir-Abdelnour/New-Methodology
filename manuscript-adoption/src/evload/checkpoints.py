@@ -14,12 +14,24 @@ from evload.paths import Paths, load_methodology
 from evload.progress import log
 
 
+def _atlas_zip_token(paths: Paths) -> str:
+    path = paths.adoption_inputs / "atlas_zip_bev" / "zip_bev_snapshot.parquet"
+    if not path.exists():
+        return "missing"
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:16]
+
+
 def run_fingerprint(paths: Paths, states: list[str] | None, forecast_years: list[int] | None) -> str:
     methodology = load_methodology(paths)
     payload = {
         "states": list(states) if states else "ALL",
         "forecast_years": list(forecast_years) if forecast_years else list(methodology["forecast_years"]),
         "methodology": methodology,
+        "atlas_zip_bev": _atlas_zip_token(paths),
     }
     blob = json.dumps(payload, sort_keys=True, default=str).encode()
     return hashlib.sha256(blob).hexdigest()[:16]

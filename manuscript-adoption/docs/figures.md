@@ -54,3 +54,30 @@ Recommended caption for Figure 41: Annual peak EV load addition in 2050 at full 
 Recommended caption for Figure 36: Distribution of summer maximum-demand hours by local time zone for FERC Form 714 planning areas, 2006–2025. Cell intensity indicates the share of planning-area/year summer maxima occurring at each local hour; the outlined region denotes the 12:00–20:00 peak-demand window used in this study.
 
 Maps use Albers equal-area CONUS with Alaska/Hawaii insets when those geographies exist in the modeled layers. Scenario panels are labeled `S = 0.20` (not `N`). Sign convention: **change relative to Regular** — negative means the managed case lowers the peak.
+
+## Results package
+
+`scripts/plot_adoption_results.py` writes figures 50–55 from `analysis/tables/`. The catalog in `data/outputs/figures/README.md` lists them. Figure 50 compares historical parent registrations with fitted totals. It is not evidence about 2050.
+
+## Results section (EAP-rate, free midpoint)
+
+`scripts/plot_results_section_figures.py` writes a separate Word set under `data/outputs/figures/results_eap_rate_free_midpoint/`. It does not renumber or overwrite figures 1–41 or 50–55. The short index is `data/outputs/figures/results_eap_rate_free_midpoint/README.md`.
+
+The source is the EAP-rate forecast with a free midpoint (`data/outputs/adoption/tract_adoption_forecast.parquet`, which has `y_half`, and `gamma_i_S` identical across scenarios) and the `analysis/tables/` built from it. Reference maps use S = 0.60. National, concentration, and milestone charts use S = 0.20, 0.40, 0.60, 0.80, and 1.00.
+
+| File | Content |
+|---|---|
+| `01_historical_parent_fit` | Parent registrations versus fitted parent totals, S = 0.60, 2010–2024 |
+| `02_national_trajectories` | National EV count and net additions, 2025–2050 |
+| `03_penetration_maps_s60` | Tract penetration in 2030, 2040, and 2050, one color scale |
+| `04_ev_count_maps_s60` | Tract EV counts in 2030, 2040, and 2050, one color scale |
+| `05_concentration_top_decile` | Top 10 percent of tracts: share of EVs and share of vehicle stock |
+| `06_state_penetration_and_counts_s60` | 2050 state penetration and EV count, sorted separately |
+| `07_milestone_year_map_s60` | Year each tract reaches 25 percent, including tracts that never do so by 2050 |
+| `08_milestone_shares` | Share of tracts at 10, 25, and 50 percent, all five S |
+| `09_eap_quintile_timing_and_level` | Fitted midpoint and 2050 penetration by adoption-potential quintile |
+
+```bash
+.venv/bin/python scripts/plot_results_section_figures.py
+.venv/bin/python scripts/plot_results_section_figures.py --only 01 02
+```

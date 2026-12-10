@@ -36,6 +36,7 @@ Historical source exceptions (recorded, not silent clips):
 - `source_exception_capacity` / `source_exception_parent_exceeds_fleet` when $EV_g >$ local fleet
 - `source_exception_afdc_implausible` (scrambled AFDC Electric (EV) cells)
 - `source_exception_zip_collapse` (failed ZIP extract)
+- ZIP parent is one Atlas year-end BEV light-duty snapshot, not the sum of the monthly snapshots
 - Tract-year diagnostics in `historical_penetration_qa.parquet` (YoY jumps, parent-geography discontinuities, repeated values)
 
 The stored EVI-Pro library has identical `kw_per_ev` series for PHEV20 vs PHEV50 and BEV100 vs BEV250 (distinct `profile_id` / metadata; not a join bug). U/M, class, DVMT, temperature, and weekday/weekend differ. See `library_verification.parquet`.

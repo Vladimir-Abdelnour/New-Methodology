@@ -42,6 +42,8 @@ Missing income/education/incentive values are imputed (county then state then na
 
 Parent precedence: ZIP (modal ZIP from `ZIP_tract_spatial_join.csv`, abnormal ZIPs dropped) $\to$ county $\to$ state. State is a **fallback**. $EV_{g(i),y}$ for a STATE parent is the AFDC state Electric (EV) total **minus** EVs already allocated through ZIP and county parents in that state (clipped at zero). ZIP and county parents still use their own source totals.
 
+The ZIP total is the Atlas EV Hub year-end snapshot for that calendar year: the latest DMV snapshot dated in the year, battery-electric light-duty vehicles only, summed by ZIP with `Vehicle Count`. Monthly snapshots are not added. `scripts/build_atlas_zip_snapshots.py` writes `data/inputs/adoption/atlas_zip_bev/zip_bev_snapshot.parquet`. The stacked files in `EV_counts_ZIP_code/` are not read. Washington and Wisconsin have no current Atlas ZIP file, so those tracts use the county or state parent. Texas is included from the Atlas ZIP file.
+
 $$
 EV_{i,y} = \frac{V_{i,y} R_i}{\sum_{n \in g(i)} V_{n,y} R_n} EV_{g(i),y}
 $$
@@ -73,7 +75,7 @@ $$
 \gamma_i^0 = 0.18 + (0.60 - 0.18) R_i
 $$
 
-$\gamma_i^0$ initializes NLS. $\gamma_{i,S}$ is fit on historical penetration with $K_{i,S}$ **held fixed**. The pipeline does not stop if $f_{i,2050,S} < K_{i,S}$; it records $K_{i,S} - f_{i,2050,S}$.
+$\gamma_i^0$ initializes NLS. $\gamma_{i,S}$ is fit on historical penetration with $K_{i,S}$ held fixed, and the fitted value stays inside $[\gamma_{min}, \gamma_{max}]$. The pipeline does not stop if $f_{i,2050,S} < K_{i,S}$; it records $K_{i,S} - f_{i,2050,S}$.
 
 $$
 EV_{i,y,S} = V_{i,y} f_{i,y,S}

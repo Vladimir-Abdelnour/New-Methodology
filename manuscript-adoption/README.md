@@ -15,4 +15,6 @@ python -m venv .venv
 
 Place local inputs under `data/inputs/adoption/` (gitignored). A rerun skips finished work. `--force` recomputes.
 
+The forecast in `data/outputs/` is the EAP rate with a free midpoint. The fitter in `src/evload/adoption/logistic.py` still locks the midpoint at 2037.5, so `scripts/run.py` would replace that forecast. The locked-midpoint run is `analysis/archive/2026-11-21-fixed-midpoint-a5c3417/`. The other search, with both the rate and the midpoint free, is `analysis/curves/free_rate/`.
+
 The results package to build next is specified in `docs/results-plan.md`. Do not describe the historical fit as validation of 2050 outcomes.

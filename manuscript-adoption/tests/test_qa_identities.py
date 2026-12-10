@@ -9,7 +9,7 @@ import pandas as pd
 
 from evload.adoption.eapi import compute_eapi, compute_income_index
 from evload.adoption.historical import allocate_year
-from evload.adoption.logistic import gamma0, logistic_f
+from evload.adoption.logistic import fit_gamma, gamma0, logistic_f
 from evload.adoption.scenarios import calibrate_scenarios, solve_alpha
 from evload.ids import standardize_block_geoid, standardize_county_id, standardize_tract_id
 from evload.qa.manifest import write_reproducibility_manifest
@@ -124,6 +124,13 @@ def test_04_gamma_setup():
     np.testing.assert_allclose(g, [0.18, 0.39, 0.60])
     f = logistic_f(2037.5, 0.8, 0.3, 2037.5)
     assert abs(float(f) - 0.4) < 1e-12
+    years = np.arange(2011, 2025, dtype=float)
+    slow, _, _ = fit_gamma(years, np.full(years.shape, 0.9), 1.0, 0.5, 2037.5, 0.18, 0.60)
+    fast, _, _ = fit_gamma(years, np.zeros_like(years), 1.0, 0.4, 2037.5, 0.18, 0.60)
+    assert 0.18 - 1e-8 <= slow <= 0.60 + 1e-8
+    assert 0.18 - 1e-8 <= fast <= 0.60 + 1e-8
+    assert abs(slow - 0.18) < 1e-6
+    assert fast > 0.55
 
 
 

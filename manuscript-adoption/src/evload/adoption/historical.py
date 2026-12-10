@@ -7,6 +7,7 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 
+from evload.adoption.atlas_zip import atlas_zip_panel_path
 from evload.adoption.fleet import load_state_fleet_by_year, tract_fleet_for_year
 from evload.ids import (
     STATE_FIPS_TO_ABBR,
@@ -43,31 +44,26 @@ def load_primary_zip(paths: Paths) -> pd.DataFrame:
 
 
 def load_zip_ev(paths: Paths, year: int, state_names: set[str] | None = None) -> pd.DataFrame:
-    base = paths.adoption_inputs / "EV_counts_ZIP_code"
-    frames = []
-    if not base.exists():
-        return pd.DataFrame(columns=["zip5", "EV_parent", "source_state"])
-    for state_dir in base.iterdir():
-        if not state_dir.is_dir():
-            continue
-        if state_names is not None and state_dir.name not in state_names:
-            continue
-        for file in state_dir.glob(f"EV_Counts_*_{year}.csv"):
-            df = pd.read_csv(file, dtype={"ZIP Code": str})
-            ev_col = next((c for c in ("EV Count", "EV_Count", "EVCount") if c in df.columns), None)
-            if ev_col is None:
-                raise KeyError(f"{file} missing EV Count column")
-            df["zip5"] = df["ZIP Code"].map(standardize_zip)
-            df["EV_parent"] = pd.to_numeric(df[ev_col], errors="coerce").fillna(0)
-            df["source_state"] = state_dir.name
-            frames.append(df.loc[df["zip5"].notna(), ["zip5", "EV_parent", "source_state"]])
-    if not frames:
-        return pd.DataFrame(columns=["zip5", "EV_parent", "source_state"])
-    return (
-        pd.concat(frames, ignore_index=True)
-        .groupby("zip5", as_index=False)
-        .agg(EV_parent=("EV_parent", "sum"), source_state=("source_state", "first"))
-    )
+    """Year-end Atlas BEV light-duty count by ZIP.
+
+    The stacked ``EV_counts_ZIP_code`` year files are not read. Those files add
+    every DMV snapshot in the calendar year. States with no Atlas ZIP file
+    (Washington, Wisconsin) contribute no rows, and their tracts fall through
+    to the county or state parent.
+    """
+    path = atlas_zip_panel_path(paths.adoption_inputs)
+    empty = pd.DataFrame(columns=["zip5", "EV_parent", "source_state"])
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing. Run scripts/build_atlas_zip_snapshots.py")
+    df = pd.read_parquet(path, columns=["zip5", "year", "EV_parent", "source_state"])
+    df = df[df["year"] == int(year)]
+    if state_names is not None:
+        df = df[df["source_state"].isin(state_names)]
+    if df.empty:
+        return empty
+    dominant = df.sort_values("EV_parent", ascending=False).drop_duplicates("zip5")[["zip5", "source_state"]]
+    totals = df.groupby("zip5", as_index=False)["EV_parent"].sum()
+    return totals.merge(dominant, on="zip5", how="left")
 
 
 def load_county_ev(paths: Paths, year: int, state_abbrs: set[str] | None = None) -> pd.DataFrame:

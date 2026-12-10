@@ -153,3 +153,8 @@ analysis/tables/peak_window_by_x_S100.parquet
 **/analysis/tables/substation_energy_metrics.parquet
 **/analysis/tables/peak_window_by_x_S100.parquet
 
+# Local map viewer data, rebuilt by map-viewer/build_map_data.py
+/map-viewer/data/
+/map-viewer/.cache/
+/map-viewer/node_modules/
+

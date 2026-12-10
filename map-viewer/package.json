@@ -1,0 +1,10 @@
+{
+  "name": "tract-adoption-map",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "geojson-vt": "^4.0.2",
+    "pbf": "^3.2.1",
+    "vt-pbf": "^3.1.3"
+  }
+}

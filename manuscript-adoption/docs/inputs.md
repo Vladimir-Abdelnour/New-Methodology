@@ -12,7 +12,8 @@ All runtime inputs sit under `data/inputs/`. Large CSVs and GeoJSON are gitignor
 | `education_level_count.csv`                  | County 25+ education (854 counties; impute the rest) |
 | `ev_incentive_scores.xlsx`                   | State incentive Score / 100                          |
 | `EV_counts_state.xlsx`                       | AFDC light-duty fleet by fuel, sheets 2016–2024      |
-| `EV_counts_ZIP_code/`                        | Historic ZIP EV counts (subset of states)            |
+| `atlas_zip_bev/zip_bev_snapshot.parquet`     | Year-end Atlas BEV light-duty counts by ZIP          |
+| `EV_counts_ZIP_code/`                        | Unused stacked ZIP extracts; not read by the pipeline |
 | `EV_counts_county/`                          | Historic county EV counts (subset of states)         |
 | `ZIP_tract_spatial_join.csv`                 | Modal ZIP per tract                                  |
 | `EV_counts_ZIP_code/abnormal_zip_codes.xlsx` | ZIPs excluded from the join                          |

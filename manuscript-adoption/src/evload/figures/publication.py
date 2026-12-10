@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from matplotlib.colors import PowerNorm
 
 from evload.figures import data as D
 from evload.figures.geo import (
@@ -51,6 +52,9 @@ from evload.figures.style import (
     inspect_peak_scale,
     maybe_mpl,
     ratio_sensitive_peak_norm,
+    finish_axes,
+    finish_colorbar,
+    legend_under,
     save_figure,
     save_plot_data,
     scenario_corner_label,
@@ -121,7 +125,17 @@ def _stem(paths: Paths, name: str) -> Path:
 
 
 def _save_figure(paths: Paths, fig, stem: Path, plt) -> dict[str, Path]:
-    return save_figure(fig, stem, plt, pdf_dir=paths.out_figures_pdf, svg_dir=paths.out_figures_svg)
+    dpi = getattr(paths, "figure_dpi", None)
+    pad = 0.04 if dpi else None
+    return save_figure(
+        fig,
+        stem,
+        plt,
+        pdf_dir=paths.out_figures_pdf,
+        svg_dir=paths.out_figures_svg,
+        dpi=dpi,
+        pad_inches=pad,
+    )
 
 
 def _export_meta(paths: Paths, paths_out: dict[str, Path], data_path: Path) -> dict:
@@ -176,30 +190,49 @@ def _five_scenario_choropleth(
     source: str,
     figure_id: str,
 ) -> dict:
-    fig = plt.figure(figsize=(FIG_W, FIG_H_FIVE_MAP))
-    gs = fig.add_gridspec(2, 3, left=0.02, right=0.90, top=0.97, bottom=0.06, wspace=0.03, hspace=0.08)
-    slots = [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1)]
-    conus_axes = []
+    fig = plt.figure(figsize=(13.6, 8.15))
+    outer = fig.add_gridspec(
+        3,
+        1,
+        height_ratios=[1.0, 1.0, 0.05],
+        left=0.012,
+        right=0.988,
+        top=0.975,
+        bottom=0.045,
+        hspace=0.14,
+    )
+    top = outer[0].subgridspec(1, 3, wspace=0.05)
+    bottom = outer[1].subgridspec(1, 6, wspace=0.05)
+    slots = (top[0, 0], top[0, 1], top[0, 2], bottom[0, 1:3], bottom[0, 3:5])
     show_ak = layer_has_region(layers, AK_FIPS)
     show_hi = layer_has_region(layers, HI_FIPS)
-    for (r, c), s in zip(slots, SCENARIOS):
-        axes = add_usa_panel(fig, gs[r, c], plt)
-        sub = table[np.isclose(table["scenario"].astype(float), float(s))]
-        draw_usa_choropleth(axes, layers, sub, value_col, cmap, norm, show_ak=show_ak, show_hi=show_hi)
-        axes[0].text(
-            0.98,
-            0.97,
-            scenario_corner_label(s),
-            transform=axes[0].transAxes,
-            ha="right",
-            va="top",
-            fontsize=10,
-            fontweight="bold",
-            color="#111111",
+    for spec, s in zip(slots, SCENARIOS):
+        axes = add_usa_panel(
+            fig,
+            spec,
+            plt,
+            alaska=show_ak,
+            hawaii=show_hi,
+            ak_box=[0.0, 0.0, 0.34, 0.32],
+            hi_box=[0.36, 0.02, 0.24, 0.18],
         )
-        conus_axes.append(axes[0])
-    fig.add_subplot(gs[1, 2]).set_axis_off()
-    _colorbar(fig, conus_axes, cmap, norm, cbar_label, plt)
+        sub = table[np.isclose(table["scenario"].astype(float), float(s))]
+        draw_usa_choropleth(
+            axes,
+            layers,
+            sub,
+            value_col,
+            cmap,
+            norm,
+            show_ak=show_ak,
+            show_hi=show_hi,
+            outline_width=0.55,
+        )
+        axes[0].set_title(scenario_series_name(float(s)), fontsize=12, fontweight="bold", pad=2, color="#111111")
+    cax = fig.add_subplot(outer[2])
+    sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+    sm.set_array([])
+    finish_colorbar(fig.colorbar(sm, cax=cax, orientation="horizontal"), label=cbar_label)
     stem = _stem(paths, stem_name)
     paths_out = _save_figure(paths, fig, stem, plt)
     data_path = save_plot_data(table, stem, data_dir=paths.out_figures_data)
@@ -332,7 +365,7 @@ def fig01_adoption_rate(paths: Paths, geo: GeoBundle, plt) -> dict:
         "adoption_rate_pct",
         cmap=CMAP_ADOPTION_RATE,
         norm=norm,
-        cbar_label="EV adoption rate in 2050 (%)\nCensus tract",
+        cbar_label="Penetration (%)",
         stem_name="figure_01_ev_adoption_rate_2050",
         geo_unit="Census tract",
         variable=r"100 f_{i,2050}",
@@ -350,8 +383,7 @@ def fig02_adoption_counts(paths: Paths, geo: GeoBundle, plt) -> dict:
     )
     kind, vmin, vmax = inspect_count_scale(fc["EV_count"].to_numpy())
     layers = geo.tracts()
-    norm = _norm(kind, vmin, vmax)
-    extra = " (log scale)" if kind == "log" else ""
+    norm = _norm(kind, vmin, vmax) if kind == "log" else PowerNorm(gamma=0.5, vmin=0.0, vmax=vmax)
     return _five_scenario_choropleth(
         paths,
         plt,
@@ -360,7 +392,7 @@ def fig02_adoption_counts(paths: Paths, geo: GeoBundle, plt) -> dict:
         "EV_count",
         cmap=CMAP_ADOPTION_COUNT,
         norm=norm,
-        cbar_label=f"Number of light-duty EVs in 2050{extra}\nCensus tract",
+        cbar_label="EV count",
         stem_name="figure_02_ev_adoption_counts_2050",
         geo_unit="Census tract",
         variable=r"EV_{i,2050}",
@@ -382,11 +414,17 @@ def select_representative_tracts(
     coords: pd.DataFrame,
     population: pd.DataFrame,
     n: int = 9,
+    tract_ids: list[str] | None = None,
 ) -> pd.DataFrame:
-    """Deterministic diverse tract sample. One row per selected tract."""
-    attrs = forecast_s.drop_duplicates("tract_id")[
-        ["tract_id", "state_id", "state_name", "R_i", "K_i_S", "gamma_i_S", "gamma_0"]
-    ].copy()
+    """Deterministic diverse tract sample. One row per selected tract.
+
+    ``tract_ids`` keeps that order instead of choosing a new sample. The
+    logistic-search figures pass the tracts already drawn in the production figure.
+    """
+    attr_cols = ["tract_id", "state_id", "state_name", "R_i", "K_i_S", "gamma_i_S", "gamma_0"]
+    if "y_half" in forecast_s.columns:
+        attr_cols.append("y_half")
+    attrs = forecast_s.drop_duplicates("tract_id")[attr_cols].copy()
     h24 = historic[historic["year"] == 2024][["tract_id", "penetration", "EV_i_y"]].rename(
         columns={"penetration": "hist_pen_2024", "EV_i_y": "hist_ev_2024"}
     )
@@ -399,6 +437,17 @@ def select_representative_tracts(
     sqmi = g["aland_m2"] / 2.58998811e6
     g["density"] = np.where(sqmi > 0, g["population"] / sqmi, np.nan)
     g["urban_rural"] = np.where(g["density"] >= 1000, "urban", np.where(g["density"] < 100, "rural", "suburban"))
+    if tract_ids is not None:
+        wanted = [str(t).zfill(11) for t in tract_ids]
+        g = g.copy()
+        g["tract_id"] = g["tract_id"].astype(str).str.zfill(11)
+        order = {tid: i for i, tid in enumerate(wanted)}
+        chosen = g[g["tract_id"].isin(order)].drop_duplicates("tract_id").copy()
+        missing = [tid for tid in wanted if tid not in set(chosen["tract_id"])]
+        if missing:
+            raise KeyError(f"Figure 3 tracts missing from the forecast attributes: {missing}")
+        chosen["_ord"] = chosen["tract_id"].map(order)
+        return chosen.sort_values("_ord").drop(columns="_ord")
     g = g.dropna(subset=["R_i", "gamma_i_S", "K_i_S", "lat", "lon"])
     valid = g[g["hist_pen_2024"].fillna(0.0).between(0.0, 1.0)]
     enough = valid[valid["n_hist"].fillna(0) >= 5]
@@ -442,21 +491,27 @@ def select_representative_tracts(
     return chosen
 
 
-def fig03_s_curves(paths: Paths, plt) -> dict:
+def fig03_s_curves(
+    paths: Paths,
+    plt,
+    *,
+    search_label: str | None = None,
+    tract_ids: list[str] | None = None,
+) -> dict:
     from evload.adoption.logistic import logistic_f
     from evload.paths import load_methodology
 
     y_half = float(load_methodology(paths)["logistic"]["y_half"])
     features = D.tract_features(paths)
-    fc = D.forecast(
-        paths,
-        columns=["tract_id", "state_id", "state_name", "scenario", "year", "R_i", "K_i_S", "gamma_i_S", "gamma_0", "penetration", "EV_count"],
-    )
+    columns = ["tract_id", "state_id", "state_name", "scenario", "year", "R_i", "K_i_S", "gamma_i_S", "gamma_0", "penetration", "EV_count"]
+    if "y_half" in D.forecast_column_names(paths):
+        columns.append("y_half")
+    fc = D.forecast(paths, columns=columns)
     fc60 = fc[np.isclose(fc["scenario"].astype(float), 0.60)]
     hist = D.historical(paths, columns=["tract_id", "year", "penetration", "EV_i_y", "V_i"])
     coords = D.tract_coords(paths)
     pop = D.tract_population(paths)
-    selected = select_representative_tracts(features, fc60, hist, coords, pop, n=9)
+    selected = select_representative_tracts(features, fc60, hist, coords, pop, n=9, tract_ids=tract_ids)
     fig, axes = plt.subplots(3, 3, figsize=(FIG_W, FIG_H_SCURVE), sharex=True, sharey=True)
     ymax = 0.0
     plotted_rows = []
@@ -478,20 +533,28 @@ def fig03_s_curves(paths: Paths, plt) -> dict:
         )
         K = float(row["K_i_S"])
         gamma = float(row["gamma_i_S"])
-        f = np.asarray(logistic_f(years_fc, K, gamma, y_half), dtype=float)
-        ax.plot(years_fc, 100.0 * f, color="#8a8a8a", lw=2.0, ls="-", label="Forecast", zorder=2)
+        half = y_half
+        if "y_half" in row.index and np.isfinite(row["y_half"]):
+            half = float(row["y_half"])
+        elif search_label:
+            raise ValueError(f"Tract {tid} has no midpoint for {search_label}")
+        f = np.asarray(logistic_f(years_fc, K, gamma, half), dtype=float)
+        ax.plot(years_fc, 100.0 * f, color="#8a8a8a", lw=2.0, ls="-", label=search_label or "Forecast", zorder=2)
         ax.axvline(2024.5, color="#bbbbbb", lw=0.8, ls="--")
         ymax = max(ymax, float(h["penetration"].max() if len(h) else 0), float(f.max()), K)
         place = f"{row.get('County', '')}, {row.get('State', row['state_name'])}"
         ax.set_title(f"{place}\n{row['urban_rural']}, {row['region']}", fontsize=8, loc="left")
+        rate_note = rf"$R_i$={row['R_i']:.2f}  $\gamma_i$={gamma:.2f}  $K_i$={K:.2f}"
+        if "y_half" in row.index and np.isfinite(row["y_half"]):
+            rate_note = rf"$R_i$={row['R_i']:.2f}  $\gamma_i$={gamma:.2f}  $y_{{1/2}}$={half:.1f}  $K_i$={K:.2f}"
         ax.text(
             0.98,
             0.04,
-            rf"$R_i$={row['R_i']:.2f}  $\gamma_i$={gamma:.2f}  $K_i$={K:.2f}",
+            rate_note,
             transform=ax.transAxes,
             ha="right",
             va="bottom",
-            fontsize=7,
+            fontsize=6.5,
             color="#333333",
         )
         ax.spines["top"].set_visible(False)
@@ -509,6 +572,7 @@ def fig03_s_curves(paths: Paths, plt) -> dict:
                 "urban_rural": row["urban_rural"],
                 "R_i": row["R_i"],
                 "gamma_i_S": gamma,
+                "y_half": half,
                 "K_i_S": K,
                 "hist_pen_2024": row.get("hist_pen_2024"),
                 "density": row.get("density"),
@@ -523,7 +587,11 @@ def fig03_s_curves(paths: Paths, plt) -> dict:
         ax.set_xlabel("Year")
     for ax in axes[:, 0]:
         ax.set_ylabel("EV adoption rate (%)")
-    fig.tight_layout()
+    if search_label:
+        fig.suptitle(search_label, fontsize=13)
+        fig.tight_layout(rect=(0, 0, 1, 0.96))
+    else:
+        fig.tight_layout()
     stem = _stem(paths, "figure_03_logistic_s_curves")
     paths_out = _save_figure(paths, fig, stem, plt)
     data_path = save_plot_data(pd.DataFrame(plotted_rows), stem, data_dir=paths.out_figures_data)
@@ -1196,8 +1264,8 @@ def fig11_national_trajectories(paths: Paths, plt) -> dict:
     nat = D.national_adoption_rate(fc)
     hist = D.historical(paths, columns=["year", "EV_i_y", "V_i"])
     hnat = D.national_historic_rate(hist)
-    fig, ax = plt.subplots(figsize=(FIG_W * 0.78, FIG_H_CHART))
-    ax.plot(hnat["year"], hnat["adoption_pct"], color="#111111", lw=2.2, label="Historical (downscaled)")
+    fig, ax = plt.subplots(figsize=(FIG_W * 0.82, 4.5))
+    ax.plot(hnat["year"], hnat["adoption_pct"], color="#111111", lw=2.2, label="History")
     ax.axvline(2024.5, color="#bbbbbb", ls="--", lw=0.8)
     for s in SCENARIOS:
         g = nat[np.isclose(nat["scenario"], s)].sort_values("year")
@@ -1211,14 +1279,12 @@ def fig11_national_trajectories(paths: Paths, plt) -> dict:
             label=scenario_series_name(s),
         )
     ax.set_xlabel("Year")
-    ax.set_ylabel("EV adoption (%)")
+    ax.set_ylabel("Adoption (%)")
     ax.set_xlim(2010, 2052)
     ax.set_ylim(0, 100)
-    ax.legend(frameon=False, ncol=2, loc="upper left")
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(True, color="#e6e6e6", lw=0.5)
-    fig.tight_layout()
+    finish_axes(ax, grid="both")
+    legend_under(ax, ncol=6)
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.96, bottom=0.22)
     stem = _stem(paths, "figure_11_national_adoption_trajectories")
     paths_out = _save_figure(paths, fig, stem, plt)
     plotted = pd.concat(
@@ -1250,19 +1316,25 @@ def fig12_eapi_scatter(paths: Paths, plt) -> dict:
         columns=["tract_id", "scenario", "R_i", "penetration"],
     )
     fc["f_2050_pct"] = 100.0 * fc["penetration"]
-    fig, axes = plt.subplots(1, 5, figsize=(FIG_W, 3.6), sharex=True, sharey=True)
+    fig = plt.figure(figsize=(12.4, 3.7))
+    gs = fig.add_gridspec(1, 6, width_ratios=[1, 1, 1, 1, 1, 0.05], wspace=0.22, left=0.06, right=0.96, top=0.88, bottom=0.16)
+    axes = [fig.add_subplot(gs[0, 0])]
+    axes.extend(fig.add_subplot(gs[0, i], sharex=axes[0], sharey=axes[0]) for i in range(1, 5))
     plotted = []
+    hb = None
     for ax, s in zip(axes, SCENARIOS):
         g = fc[np.isclose(fc["scenario"], s)]
-        hb = ax.hexbin(g["R_i"], g["f_2050_pct"], gridsize=40, cmap="YlGnBu", mincnt=1, linewidths=0, rasterized=True)
-        ax.set_title(scenario_corner_label(s), fontweight="bold")
-        ax.set_xlabel(r"$R_i$")
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
+        hb = ax.hexbin(g["R_i"], g["f_2050_pct"], gridsize=45, cmap="YlGnBu", mincnt=1, linewidths=0, rasterized=True)
+        ax.set_title(scenario_series_name(s), fontsize=11)
+        ax.set_xlabel("EAP index")
+        finish_axes(ax)
         plotted.append(g[["tract_id", "scenario", "R_i", "f_2050_pct"]])
-    axes[0].set_ylabel(r"$f_{i,2050}$ (EV adoption rate, %)")
-    fig.colorbar(hb, ax=axes.tolist(), fraction=0.015, pad=0.02, label="Census tract count")
-    fig.subplots_adjust(left=0.06, right=0.92, top=0.90, bottom=0.18, wspace=0.12)
+    for ax in axes[1:]:
+        ax.tick_params(labelleft=False)
+    axes[0].set_ylabel("2050 adoption (%)")
+    finish_axes(axes[0])
+    cax = fig.add_subplot(gs[0, 5])
+    finish_colorbar(fig.colorbar(hb, cax=cax), label="Tracts")
     stem = _stem(paths, "figure_12_eapi_vs_2050_adoption")
     paths_out = _save_figure(paths, fig, stem, plt)
     data_path = save_plot_data(pd.concat(plotted, ignore_index=True), stem, data_dir=paths.out_figures_data)
@@ -1673,22 +1745,20 @@ def fig17_realized_vs_scenario(paths: Paths, plt) -> dict:
             }
         )
     out = pd.DataFrame(rows)
-    fig, ax = plt.subplots(figsize=(FIG_W * 0.7, FIG_H_CHART * 0.85))
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
     x = np.arange(len(out))
     # Neutral greys: this is target-vs-achieved, not a charging comparison, so it
     # must not borrow the Regular/Smart colours.
-    ax.bar(x - 0.18, out["intended_national_fraction"], width=0.36, color="#bdbdbd", label="Intended $S$")
-    ax.bar(x + 0.18, out["realized_2050_penetration_pct"], width=0.36, color="#4a4a4a", label="Realized 2050 $f$")
+    ax.bar(x - 0.18, out["intended_national_fraction"], width=0.36, color="#bdbdbd", label="Scenario target")
+    ax.bar(x + 0.18, out["realized_2050_penetration_pct"], width=0.36, color="#4a4a4a", label="Reached in 2050")
     ax.set_xticks(x)
     ax.set_xticklabels(out["scenario_label"])
-    ax.set_xlabel("Adoption scenario")
-    ax.set_ylabel("National EV penetration (%)")
-    ax.legend(frameon=False)
-    ax.set_ylim(0, 105)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(True, axis="y", color="#e6e6e6", lw=0.5)
-    fig.tight_layout()
+    ax.set_xlabel("Scenario")
+    ax.set_ylabel("Penetration (%)")
+    ax.set_ylim(0, 112)
+    finish_axes(ax, grid="y")
+    legend_under(ax, ncol=2)
+    fig.subplots_adjust(left=0.10, right=0.98, top=0.96, bottom=0.22)
     stem = _stem(paths, "figure_17_realized_vs_scenario_2050")
     paths_out = _save_figure(paths, fig, stem, plt)
     data_path = save_plot_data(out, stem, data_dir=paths.out_figures_data)

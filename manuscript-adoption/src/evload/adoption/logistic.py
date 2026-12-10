@@ -33,14 +33,17 @@ def fit_gamma(
     mask = np.isfinite(years) & np.isfinite(penetration)
     years = years[mask]
     penetration = penetration[mask]
+    lo = float(gamma_min)
+    hi = float(gamma_max)
+    if not np.isfinite(lo) or not np.isfinite(hi) or hi <= lo:
+        raise ValueError("gamma_min and gamma_max must be finite with gamma_max > gamma_min")
+    gamma_init = float(np.clip(gamma_init, lo, hi))
     if len(years) < 2 or K <= 0:
-        return float(gamma_init), "init_only", np.nan
+        return gamma_init, "init_only", np.nan
 
     def resid(x):
         return logistic_f(years, K, float(x[0]), y_half) - penetration
 
-    lo = max(1e-6, 0.25 * gamma_min)
-    hi = max(gamma_max * 4.0, gamma_init)
     try:
         res = least_squares(resid, x0=[gamma_init], bounds=(lo, hi), max_nfev=200)
         gamma = float(res.x[0])

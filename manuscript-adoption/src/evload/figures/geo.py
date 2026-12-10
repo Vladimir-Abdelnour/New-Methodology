@@ -225,7 +225,19 @@ def prepare_layers(gdf, states, join_cols: str | tuple[str, ...], unit_name: str
     )
 
 
-def add_usa_panel(fig, spec, plt, *, alaska: bool = True, hawaii: bool = True):
+def add_usa_panel(
+    fig,
+    spec,
+    plt,
+    *,
+    alaska: bool = True,
+    hawaii: bool = True,
+    ak_box: list[float] | None = None,
+    hi_box: list[float] | None = None,
+    inset_fontsize: float = 6,
+    labels_inside: bool = False,
+    inset_frame: bool = True,
+):
     """CONUS Albers panel with optional Alaska and Hawaii insets.
 
     Insets default to the six-year map layout. Pass ``alaska=False`` to leave
@@ -237,9 +249,9 @@ def add_usa_panel(fig, spec, plt, *, alaska: bool = True, hawaii: bool = True):
     ax.set_facecolor(OCEAN)
     ax.set_aspect("equal", adjustable="box")
     ax.set_axis_off()
-    ax_ak = ax.inset_axes([0.00, 0.00, 0.28, 0.38]) if alaska else None
-    hi_box = [0.30, 0.02, 0.20, 0.18] if alaska else [0.00, 0.00, 0.15, 0.16]
-    ax_hi = ax.inset_axes(hi_box) if hawaii else None
+    ax_ak = ax.inset_axes(ak_box or [0.00, 0.00, 0.28, 0.38]) if alaska else None
+    default_hi = [0.30, 0.02, 0.20, 0.18] if alaska else [0.00, 0.00, 0.15, 0.16]
+    ax_hi = ax.inset_axes(hi_box or default_hi) if hawaii else None
     for inset, label in ((ax_ak, "AK"), (ax_hi, "HI")):
         if inset is None:
             continue
@@ -248,13 +260,54 @@ def add_usa_panel(fig, spec, plt, *, alaska: bool = True, hawaii: bool = True):
         inset.set_xticks([])
         inset.set_yticks([])
         for spine in inset.spines.values():
-            spine.set_color(INSET_SPINE)
-            spine.set_linewidth(0.4)
-        inset.set_title(label, fontsize=6, pad=1, color="#555555")
+            if inset_frame:
+                spine.set_color(INSET_SPINE)
+                spine.set_linewidth(0.4)
+            else:
+                spine.set_visible(False)
+        if labels_inside:
+            inset.text(
+                0.04,
+                0.96,
+                label,
+                transform=inset.transAxes,
+                ha="left",
+                va="top",
+                fontsize=inset_fontsize,
+                color="#222222",
+                fontweight="bold",
+                bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.3, "alpha": 0.85},
+                clip_on=True,
+            )
+        else:
+            inset.set_title(label, fontsize=inset_fontsize, pad=1, color="#555555")
     return ax, ax_ak, ax_hi
 
 
-def _plot_layer(ax, gdf, column, cmap, norm, linewidth=0.0):
+def _focus_limits(gdf):
+    """Drop the long island chains that flatten a small inset."""
+    bounds = gdf.geometry.bounds
+    x0 = float(bounds.minx.quantile(0.08))
+    x1 = float(bounds.maxx.max())
+    y0 = float(bounds.miny.quantile(0.02))
+    y1 = float(bounds.maxy.quantile(0.99))
+    pad_x = 0.03 * max(x1 - x0, 1.0)
+    pad_y = 0.04 * max(y1 - y0, 1.0)
+    return x0 - pad_x, x1 + pad_x, y0 - pad_y, y1 + pad_y
+
+
+def _plot_layer(
+    ax,
+    gdf,
+    column,
+    cmap,
+    norm,
+    linewidth=0.0,
+    *,
+    edgecolor: str = "none",
+    focus: bool = False,
+    rasterized: bool = True,
+):
     if gdf is None or len(gdf) == 0:
         ax.set_visible(False)
         return
@@ -267,18 +320,23 @@ def _plot_layer(ax, gdf, column, cmap, norm, linewidth=0.0):
             cmap=cmap,
             norm=norm,
             linewidth=linewidth,
-            edgecolor="none",
+            edgecolor=edgecolor,
             legend=False,
-            rasterized=True,
+            rasterized=rasterized,
             missing_kwds=None,
         )
     ax.set_axis_off()
     try:
-        minx, miny, maxx, maxy = base.total_bounds
-        pad_x = 0.03 * (maxx - minx + 1.0)
-        pad_y = 0.03 * (maxy - miny + 1.0)
-        ax.set_xlim(minx - pad_x, maxx + pad_x)
-        ax.set_ylim(miny - pad_y, maxy + pad_y)
+        if focus:
+            x0, x1, y0, y1 = _focus_limits(base)
+        else:
+            minx, miny, maxx, maxy = base.total_bounds
+            x0 = minx - 0.03 * (maxx - minx + 1.0)
+            x1 = maxx + 0.03 * (maxx - minx + 1.0)
+            y0 = miny - 0.03 * (maxy - miny + 1.0)
+            y1 = maxy + 0.03 * (maxy - miny + 1.0)
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(y0, y1)
     except Exception:
         pass
 
@@ -286,7 +344,7 @@ def _plot_layer(ax, gdf, column, cmap, norm, linewidth=0.0):
 def _plot_state_outlines(ax, states, linewidth=0.25):
     from evload.figures.style import STATE_OUTLINE
 
-    if states is None or len(states) == 0:
+    if linewidth <= 0 or states is None or len(states) == 0:
         return
     states.boundary.plot(ax=ax, color=STATE_OUTLINE, linewidth=linewidth, zorder=3)
 
@@ -302,6 +360,11 @@ def draw_usa_choropleth(
     show_ak: bool = True,
     show_hi: bool = True,
     value_agg: str = "sum",
+    outline_width: float = 0.28,
+    rasterized: bool = True,
+    polygon_linewidth: float = 0.0,
+    polygon_edgecolor: str = "none",
+    inset_focus: bool = True,
 ):
     """Join values onto polygon layers and draw CONUS + insets.
 
@@ -328,20 +391,51 @@ def draw_usa_choropleth(
         return out
 
     conus = _join(layers.conus)
-    _plot_layer(ax, conus, value_col, cmap, norm)
-    _plot_state_outlines(ax, layers.state_conus, linewidth=0.28)
+    _plot_layer(
+        ax,
+        conus,
+        value_col,
+        cmap,
+        norm,
+        polygon_linewidth,
+        edgecolor=polygon_edgecolor,
+        rasterized=rasterized,
+    )
+    _plot_state_outlines(ax, layers.state_conus, linewidth=outline_width)
 
     if show_ak and ax_ak is not None and layers.ak is not None and len(layers.ak):
         ak = _join(layers.ak)
-        _plot_layer(ax_ak, ak, value_col, cmap, norm)
-        _plot_state_outlines(ax_ak, layers.state_ak, linewidth=0.4)
+        _plot_layer(
+            ax_ak,
+            ak,
+            value_col,
+            cmap,
+            norm,
+            polygon_linewidth,
+            edgecolor=polygon_edgecolor,
+            focus=inset_focus,
+            rasterized=rasterized,
+        )
+        ak_outline = outline_width if outline_width <= 0 else max(outline_width, 0.4)
+        _plot_state_outlines(ax_ak, layers.state_ak, linewidth=ak_outline)
     elif ax_ak is not None:
         ax_ak.set_visible(False)
 
     if show_hi and ax_hi is not None and layers.hi is not None and len(layers.hi):
         hi = _join(layers.hi)
-        _plot_layer(ax_hi, hi, value_col, cmap, norm)
-        _plot_state_outlines(ax_hi, layers.state_hi, linewidth=0.4)
+        _plot_layer(
+            ax_hi,
+            hi,
+            value_col,
+            cmap,
+            norm,
+            polygon_linewidth,
+            edgecolor=polygon_edgecolor,
+            focus=inset_focus,
+            rasterized=rasterized,
+        )
+        hi_outline = outline_width if outline_width <= 0 else max(outline_width, 0.4)
+        _plot_state_outlines(ax_hi, layers.state_hi, linewidth=hi_outline)
     elif ax_hi is not None:
         ax_hi.set_visible(False)
 

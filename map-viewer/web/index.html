@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tract adoption</title>
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="preload" href="/data/meta.json?v=tiles" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="/data/values.bin" as="fetch" crossorigin="anonymous">
+</head>
+<body>
+  <header>
+    <h1>Tract adoption</h1>
+    <nav aria-label="Views">
+      <div role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true">Map</button>
+        <button type="button" role="tab" id="tab-figures" aria-controls="panel-figures" aria-selected="false" tabindex="-1">Figures</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="panel" id="panel-map" role="tabpanel" aria-labelledby="tab-map">
+    <div class="map-stage">
+      <div id="map" aria-label="Choropleth of census-tract electric-vehicle adoption. The selection panel states the tract under the pointer."></div>
+    </div>
+    <p id="map-status" class="map-status" role="status">Loading census tracts…</p>
+
+    <div id="map-controls" class="card controls" hidden>
+      <div class="segment" role="group" aria-label="Metric">
+        <button type="button" id="metric-pen" aria-pressed="true">Penetration</button>
+        <button type="button" id="metric-count" aria-pressed="false">EV count</button>
+      </div>
+      <div class="field">
+        <span id="scenario-label">Scenario</span>
+        <div id="scenario-group" class="scenario-group" role="group" aria-labelledby="scenario-label"></div>
+      </div>
+      <div class="field">
+        <label for="year-slider">Year <strong id="year-value"></strong></label>
+        <input id="year-slider" type="range" min="0" max="1" step="1" value="0">
+        <div id="year-group" class="year-group" role="group" aria-label="Forecast year"></div>
+      </div>
+      <div class="field">
+        <span id="basemap-label">Base map</span>
+        <div id="basemap-group" class="basemap-group" role="group" aria-labelledby="basemap-label">
+          <button type="button" data-basemap="paper" aria-pressed="true">Paper</button>
+          <button type="button" data-basemap="light" aria-pressed="false">Light</button>
+          <button type="button" data-basemap="streets" aria-pressed="false">Streets</button>
+          <button type="button" data-basemap="terrain" aria-pressed="false">Terrain</button>
+          <button type="button" data-basemap="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-basemap="satellite" aria-pressed="false">Satellite</button>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" id="play">Play years</button>
+        <label class="check"><input type="checkbox" id="borders" checked> State lines</label>
+      </div>
+      <div class="row">
+        <button type="button" id="fit-conus">Lower 48</button>
+        <button type="button" id="fit-usa">All states</button>
+      </div>
+      <search>
+        <form id="find-form">
+          <label for="find">Find a tract or state</label>
+          <div class="row">
+            <input id="find" type="search" placeholder="GEOID, county, or state" autocomplete="off" spellcheck="false">
+            <button type="submit">Find</button>
+          </div>
+        </form>
+        <p id="find-status" class="hint" role="status"></p>
+      </search>
+      <details>
+        <summary>About this map</summary>
+        <p id="about-copy"></p>
+      </details>
+    </div>
+
+    <aside id="readout" class="card readout" hidden aria-live="polite">
+      <div class="readout-head">
+        <p class="kicker" id="readout-kicker">Selected tract</p>
+        <button type="button" id="close-readout">Close</button>
+      </div>
+      <p id="readout-title" class="readout-title">No tract selected</p>
+      <dl>
+        <div><dt>Penetration</dt><dd id="readout-pen">—</dd></div>
+        <div><dt>Electric vehicles</dt><dd id="readout-ev">—</dd></div>
+        <div><dt>Light-duty stock</dt><dd id="readout-stock">—</dd></div>
+      </dl>
+      <button type="button" id="unpin" hidden>Clear selection</button>
+    </aside>
+
+    <div id="selection-chip" class="card selection-chip" hidden>
+      <button type="button" id="chip-open"></button>
+      <button type="button" id="chip-clear">Clear</button>
+    </div>
+
+    <div id="legend" class="card legend" hidden>
+      <div class="legend-head">
+        <p id="legend-label"></p>
+        <p id="scale" class="scale"><span id="scale-bar"></span><span id="scale-label"></span></p>
+      </div>
+      <div id="legend-bar"></div>
+      <div id="legend-ticks"></div>
+      <p id="readout-national" class="hint"></p>
+    </div>
+  </div>
+
+  <div class="panel figures-panel" id="panel-figures" role="tabpanel" aria-labelledby="tab-figures" hidden>
+    <nav id="figure-list" aria-label="Results figures"></nav>
+    <figure class="figure-view">
+      <div class="figure-toolbar">
+        <div>
+          <p id="figure-title" class="figure-title"></p>
+          <p id="figure-note" class="hint"></p>
+        </div>
+        <div class="row wrap">
+          <div class="segment" role="group" aria-label="Zoom">
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="zoom-fit">Fit</button>
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-full">Full resolution</button>
+          </div>
+          <div class="segment" role="group" aria-label="File format">
+            <button type="button" id="format-svg" aria-pressed="true">SVG</button>
+            <button type="button" id="format-png" aria-pressed="false">PNG</button>
+          </div>
+          <a id="pdf-link" href="/figures/pdf/02_national_trajectories.pdf">PDF</a>
+        </div>
+      </div>
+      <figcaption id="figure-caption"></figcaption>
+      <div id="figure-stage" tabindex="0" role="region" aria-label="Figure view">
+        <img id="figure-image" alt="" draggable="false">
+      </div>
+      <p id="figure-dims" class="hint"></p>
+    </figure>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

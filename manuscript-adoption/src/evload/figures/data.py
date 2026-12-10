@@ -27,6 +27,10 @@ def tract_features(paths: Paths) -> pd.DataFrame:
     return read_parquet(_require(paths.out_adoption / "tract_features.parquet"))
 
 
+def forecast_column_names(paths: Paths) -> list[str]:
+    return list(pq.read_schema(_require(paths.out_adoption / "tract_adoption_forecast.parquet")).names)
+
+
 def forecast(
     paths: Paths,
     *,

@@ -129,6 +129,52 @@ def maybe_mpl():
     return plt
 
 
+def finish_axes(ax, *, grid: str | None = None) -> None:
+    """Bold axis labels and ticks, and keep only the left and bottom spines."""
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_linewidth(1.25)
+    ax.spines["bottom"].set_linewidth(1.25)
+    ax.xaxis.label.set_fontweight("bold")
+    ax.yaxis.label.set_fontweight("bold")
+    ax.title.set_fontweight("bold")
+    ax.tick_params(axis="both", width=1.1, labelsize=8)
+    for label in (*ax.get_xticklabels(), *ax.get_yticklabels()):
+        label.set_fontweight("bold")
+    if grid == "y":
+        ax.grid(True, axis="y", color="#ececec", lw=0.5, zorder=0)
+        ax.set_axisbelow(True)
+    elif grid == "both":
+        ax.grid(True, color="#ececec", lw=0.5, zorder=0)
+        ax.set_axisbelow(True)
+
+
+def finish_colorbar(cbar, *, label: str) -> None:
+    cbar.set_label(label, fontweight="bold", fontsize=9)
+    cbar.ax.tick_params(width=0.8, labelsize=8)
+    tick_labels = cbar.ax.get_xticklabels() if cbar.orientation == "horizontal" else cbar.ax.get_yticklabels()
+    for tick_label in tick_labels:
+        tick_label.set_fontweight("bold")
+
+
+def legend_under(ax, ncol: int) -> None:
+    """Place a legend under the axes so it does not cover the data."""
+    handles, labels = ax.get_legend_handles_labels()
+    if not handles:
+        return
+    ax.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.22),
+        ncol=min(ncol, len(labels)),
+        frameon=False,
+        fontsize=8,
+        handlelength=1.6,
+        columnspacing=1.0,
+    )
+
+
 def scenario_corner_label(s: float) -> str:
     """Paper notation for subplot corners: 'S = 0.20'."""
     return f"S = {float(s):.2f}"
